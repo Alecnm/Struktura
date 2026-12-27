@@ -930,3 +930,44 @@ func TestBuildWithWeightsDampAmbiguity(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildPHPTypeBindingsResolveTypedMethods(t *testing.T) {
+	t.Parallel()
+
+	results := []parser.FileResult{
+		{
+			Path: "app/Domain/TicketWorkflow/Services/WorkflowGuardEvaluator.php", Language: languages.LanguagePHP,
+			Tags: []model.Tag{{Kind: model.KindDef, Symbol: "evaluateAll", Receiver: "WorkflowGuardEvaluator", Line: 47}},
+		},
+		{
+			Path: "app/Domain/TicketWorkflow/ValueObjects/EffectiveWorkflow.php", Language: languages.LanguagePHP,
+			Tags: []model.Tag{{Kind: model.KindDef, Symbol: "status", Receiver: "EffectiveWorkflow", Line: 65}},
+		},
+		{
+			Path: "app/Http/Controllers/OverrideController.php", Language: languages.LanguagePHP,
+			Tags: []model.Tag{{Kind: model.KindDef, Symbol: "status", Receiver: "OverrideController", Line: 65}},
+		},
+		{
+			Path: "app/Domain/TicketWorkflow/Services/TicketWorkflowEngine.php", Language: languages.LanguagePHP,
+			TypeBindings: []model.TypeBinding{
+				{Name: "guards", Type: "WorkflowGuardEvaluator"},
+				{Name: "wf", Type: "EffectiveWorkflow"},
+			},
+			Tags: []model.Tag{
+				{Kind: model.KindRef, Symbol: "evaluateAll", Qualifier: "guards", Line: 47},
+				{Kind: model.KindRef, Symbol: "status", Qualifier: "wf", Line: 55},
+			},
+		},
+	}
+	g := Build(results)
+	engine := "app/Domain/TicketWorkflow/Services/TicketWorkflowEngine.php"
+	if !g.HasEdge(engine, "app/Domain/TicketWorkflow/Services/WorkflowGuardEvaluator.php") {
+		t.Fatalf("typed PHP method edge to evaluator missing: %#v", g.Edges(engine))
+	}
+	if !g.HasEdge(engine, "app/Domain/TicketWorkflow/ValueObjects/EffectiveWorkflow.php") {
+		t.Fatalf("typed PHP method edge to EffectiveWorkflow missing: %#v", g.Edges(engine))
+	}
+	if g.HasEdge(engine, "app/Http/Controllers/OverrideController.php") {
+		t.Fatalf("untyped ambiguous status edge should not resolve to OverrideController: %#v", g.Edges(engine))
+	}
+}

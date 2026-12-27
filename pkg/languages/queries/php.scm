@@ -7,8 +7,23 @@
 (function_definition
   name: (name) @name.definition.function) @definition.function
 
-(method_declaration
-  name: (name) @name.definition.function) @definition.function
+(class_declaration
+  name: (name) @method.receiver
+  body: (declaration_list
+    (method_declaration
+      name: (name) @name.definition.function) @definition.function))
+
+(interface_declaration
+  name: (name) @method.receiver
+  body: (declaration_list
+    (method_declaration
+      name: (name) @name.definition.function) @definition.function))
+
+(trait_declaration
+  name: (name) @method.receiver
+  body: (declaration_list
+    (method_declaration
+      name: (name) @name.definition.function) @definition.function))
 
 (object_creation_expression
   [
@@ -40,6 +55,14 @@
   name: (name) @name.reference.call) @reference.call
 
 (member_call_expression
+  object: (variable_name
+    (name) @reference.qualifier)
+  name: (name) @name.reference.call) @reference.call
+
+(member_call_expression
+  object: (member_access_expression
+    object: (variable_name (name))
+    name: (name) @reference.qualifier)
   name: (name) @name.reference.call) @reference.call
 
 (const_declaration
@@ -50,3 +73,39 @@
   (property_element
     name: (variable_name
       (name) @name.definition.property))) @definition.property
+
+; class/interface inheritance and type references
+(class_declaration
+  (base_clause (name) @name.reference.class)) @reference.class
+
+(class_declaration
+  (class_interface_clause (name) @name.reference.class)) @reference.class
+
+(simple_parameter
+  type: (named_type (name) @name.reference.class)) @reference.class
+
+(property_promotion_parameter
+  type: (named_type (name) @name.reference.class)) @reference.class
+
+(property_declaration
+  type: (named_type (name) @name.reference.class)) @reference.class
+
+(method_declaration
+  return_type: (named_type (name) @name.reference.class)) @reference.class
+
+(function_definition
+  return_type: (named_type (name) @name.reference.class)) @reference.class
+
+; parameter and property type bindings for receiver disambiguation
+(simple_parameter
+  type: (named_type (name) @type.binding.type)
+  name: (variable_name (name) @type.binding.name)) @type.binding
+
+(property_promotion_parameter
+  type: (named_type (name) @type.binding.type)
+  name: (variable_name (name) @type.binding.name)) @type.binding
+
+(property_declaration
+  type: (named_type (name) @type.binding.type)
+  (property_element
+    name: (variable_name (name) @type.binding.name))) @type.binding

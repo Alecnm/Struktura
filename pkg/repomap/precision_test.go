@@ -104,3 +104,64 @@ func TestPrecisionSidecarExplicitPathValidation(t *testing.T) {
 		t.Fatal("expected error for invalid precision index JSON")
 	}
 }
+
+func TestPrecisionSidecarConfidenceInImpactAndContext(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "caller.go"), "package main\n\nfunc Caller() {\n\tHelper()\n}\n")
+	writeFile(t, filepath.Join(root, "helper.go"), "package main\n\nfunc Helper() {}\n")
+	writeFile(t, filepath.Join(root, "heuristic.go"), "package main\n\nfunc Heuristic() {\n\tHelper()\n}\n")
+	precisionDir := filepath.Join(root, ".struktura")
+	if err := os.MkdirAll(precisionDir, 0o755); err != nil {
+		t.Fatalf("mkdir precision dir: %v", err)
+	}
+	precision := PrecisionIndex{Version: "1", References: []PrecisionReference{
+		{File: "caller.go", Line: 4, Symbol: "Helper", TargetFile: "helper.go", Weight: 1},
+	}}
+	raw, err := json.Marshal(precision)
+	if err != nil {
+		t.Fatalf("marshal precision: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(precisionDir, "precision.json"), raw, 0o644); err != nil {
+		t.Fatalf("write precision: %v", err)
+	}
+	idx, err := NewIndex(root, IndexOptions{})
+	if err != nil {
+		t.Fatalf("NewIndex: %v", err)
+	}
+	defer idx.Close()
+
+	impact, err := idx.ImpactAnalysis(context.Background(), model.ImpactAnalysisRequest{
+		Root: root, Target: "Helper", Hops: 1, TokenBudget: 1000,
+	})
+	if err != nil {
+		t.Fatalf("ImpactAnalysis: %v", err)
+	}
+	confidences := map[string]string{}
+	for _, item := range impact.Items {
+		confidences[item.File] = item.Confidence
+	}
+	if confidences["caller.go"] != "exact" || confidences["heuristic.go"] != "inferred" {
+		t.Fatalf("impact confidences = %#v, want caller.go exact and heuristic.go inferred", confidences)
+	}
+
+	ctxResp, err := idx.BuildContext(context.Background(), model.BuildContextRequest{
+		Root: root, Query: "Caller", TokenBudget: 1000, DetailLevel: "outline",
+	})
+	if err != nil {
+		t.Fatalf("BuildContext: %v", err)
+	}
+	foundExactNeighbor := false
+	for _, item := range ctxResp.Items {
+		if item.File == "helper.go" && item.Symbol == "Helper" {
+			if item.Confidence != "exact" {
+				t.Fatalf("context neighbor confidence = %q, want exact; item=%+v", item.Confidence, item)
+			}
+			foundExactNeighbor = true
+		}
+	}
+	if !foundExactNeighbor {
+		t.Fatalf("BuildContext missing exact neighbor Helper: %+v", ctxResp.Items)
+	}
+}

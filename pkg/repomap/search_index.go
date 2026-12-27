@@ -30,7 +30,7 @@ var searchStopwords = map[string]struct{}{
 	"done": {}, "during": {}, "each": {}, "either": {}, "explain": {}, "file": {},
 	"files": {}, "how": {}, "identify": {}, "in": {}, "include": {}, "includes": {},
 	"including": {}, "into": {}, "is": {}, "it": {}, "its": {}, "just": {}, "let": {},
-	"key": {}, "like": {}, "list": {}, "logic": {}, "me": {}, "more": {}, "most": {}, "much": {}, "must": {}, "name": {},
+	"key": {}, "like": {}, "list": {}, "logic": {}, "me": {}, "model": {}, "more": {}, "most": {}, "much": {}, "must": {}, "name": {},
 	"need": {}, "of": {}, "on": {}, "only": {}, "or": {}, "other": {}, "our": {},
 	"out": {}, "over": {}, "path": {}, "paths": {}, "please": {}, "relative": {},
 	"relevant": {}, "repo": {}, "repository": {}, "same": {}, "should": {}, "show": {},

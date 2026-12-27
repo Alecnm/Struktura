@@ -411,6 +411,11 @@ func (r refResolver) resolveScriptModule(sourcePath, module string) string {
 func (r refResolver) resolvePHP(result parser.FileResult, tag model.Tag, defs []definition) []definition {
 	localDir := slashDir(slashPath(result.Path))
 	if tag.Qualifier != "" {
+		if boundType, ok := lookupTypeBinding(result.TypeBindings, tag.Qualifier); ok {
+			if scoped := r.resolveLanguageTypedMethod(result, boundType, defs); len(scoped) > 0 {
+				return scoped
+			}
+		}
 		qualifier := strings.TrimSpace(tag.Qualifier)
 		if strings.Contains(qualifier, `\`) {
 			if file := r.resolvePHPModule(qualifier); file != "" {

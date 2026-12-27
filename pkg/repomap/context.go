@@ -331,6 +331,9 @@ func (idx *Index) BuildContext(ctx context.Context, req model.BuildContextReques
 		nbLines := make([]string, 0, len(neighborhood.Items))
 		for _, item := range neighborhood.Items {
 			line := fmt.Sprintf("%s\t%s:%d\t%s\t%.2f", item.Direction, item.File, item.Line, item.Symbol, item.Weight)
+			if item.Confidence != "" {
+				line += "\t" + item.Confidence
+			}
 			nbLines = append(nbLines, line)
 		}
 		if len(nbLines) > 0 {
@@ -388,6 +391,7 @@ func (idx *Index) BuildContext(ctx context.Context, req model.BuildContextReques
 				item: model.ContextItem{
 					Kind: "symbol", File: filepath.ToSlash(nbItem.File), Symbol: nbItem.Symbol,
 					Line: start, EndLine: end, Detail: "signature", Text: text, Score: roundScore(nbItem.Weight),
+					Confidence: nbItem.Confidence,
 				},
 			})
 			addedNeighbors++
@@ -649,10 +653,12 @@ func (idx *Index) ImpactAnalysis(ctx context.Context, req model.ImpactAnalysisRe
 	}
 
 	type impactInfo struct {
-		file    string
-		hops    int
-		weight  float64
-		symbols map[string]struct{}
+		file        string
+		hops        int
+		weight      float64
+		symbols     map[string]struct{}
+		hasExact    bool
+		hasInferred bool
 	}
 	impacted := make(map[string]*impactInfo)
 	visited := make(map[string]struct{}, len(targetFiles))
@@ -677,6 +683,11 @@ func (idx *Index) ImpactAnalysis(ctx context.Context, req model.ImpactAnalysisRe
 				for symbol, weight := range edge.Symbols {
 					info.weight += weight
 					info.symbols[symbol] = struct{}{}
+					if snapshot.edgeConfidence(src, file, symbol) == "exact" {
+						info.hasExact = true
+					} else {
+						info.hasInferred = true
+					}
 				}
 				impacted[src] = info
 				next = append(next, src)
@@ -696,12 +707,20 @@ func (idx *Index) ImpactAnalysis(ctx context.Context, req model.ImpactAnalysisRe
 			symbols = append(symbols, symbol)
 		}
 		slices.Sort(symbols)
+		confidence := "inferred"
+		switch {
+		case info.hasExact && info.hasInferred:
+			confidence = "mixed"
+		case info.hasExact:
+			confidence = "exact"
+		}
 		items = append(items, model.ImpactItem{
-			File:    info.file,
-			Hops:    info.hops,
-			Weight:  roundScore(info.weight),
-			Symbols: symbols,
-			Test:    isTestFilePath(info.file),
+			File:       info.file,
+			Hops:       info.hops,
+			Weight:     roundScore(info.weight),
+			Symbols:    symbols,
+			Test:       isTestFilePath(info.file),
+			Confidence: confidence,
 		})
 	}
 	slices.SortStableFunc(items, func(a, b model.ImpactItem) int {
@@ -756,6 +775,9 @@ func formatImpactItem(item model.ImpactItem) string {
 	}
 	if item.Test {
 		line += "\ttest=true"
+	}
+	if item.Confidence != "" {
+		line += "\tconfidence=" + item.Confidence
 	}
 	return line
 }

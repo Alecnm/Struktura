@@ -1438,3 +1438,44 @@ func TestZeroValueEngineCompilesTransientQuery(t *testing.T) {
 		}
 	}
 }
+
+func TestParseFileExtractsPHPTypeBindingsAndMemberQualifiers(t *testing.T) {
+	t.Parallel()
+
+	engine := NewEngine(languages.NewResolver(languages.Options{}))
+	defer engine.Close()
+	result, err := engine.ParseFile(context.Background(), "app/Engine.php", []byte(`<?php
+class Engine {
+    private GuardResolver $resolver;
+    public function run(Workflow $wf, GuardContext $ctx): Result {
+        return $this->resolver->resolve($wf->status(), $ctx);
+    }
+}
+`))
+	if err != nil {
+		t.Fatalf("ParseFile returned error: %v", err)
+	}
+	bindings := map[string]string{}
+	for _, binding := range result.TypeBindings {
+		bindings[binding.Name] = binding.Type
+	}
+	if bindings["resolver"] != "GuardResolver" || bindings["wf"] != "Workflow" || bindings["ctx"] != "GuardContext" {
+		t.Fatalf("PHP type bindings = %#v", result.TypeBindings)
+	}
+	qualified := map[string]string{}
+	receivers := map[string]string{}
+	for _, tag := range result.Tags {
+		if tag.Kind == model.KindDef && tag.Symbol == "run" {
+			receivers["run"] = tag.Receiver
+		}
+		if tag.Kind == model.KindRef && tag.Qualifier != "" {
+			qualified[tag.Symbol] = tag.Qualifier
+		}
+	}
+	if receivers["run"] != "Engine" {
+		t.Fatalf("PHP method receiver = %q, want Engine", receivers["run"])
+	}
+	if qualified["resolve"] != "resolver" || qualified["status"] != "wf" {
+		t.Fatalf("PHP member call qualifiers = %#v", qualified)
+	}
+}

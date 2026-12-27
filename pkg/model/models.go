@@ -238,15 +238,16 @@ type FileOutlineResponse struct {
 
 // ContextItem is one budgeted context unit returned by BuildContext.
 type ContextItem struct {
-	Kind    string  `json:"kind"`
-	File    string  `json:"file"`
-	Symbol  string  `json:"symbol,omitempty"`
-	Line    int     `json:"line,omitempty"`
-	EndLine int     `json:"end_line,omitempty"`
-	Detail  string  `json:"detail,omitempty"`
-	Text    string  `json:"text,omitempty"`
-	Tokens  int     `json:"tokens,omitempty"`
-	Score   float64 `json:"score,omitempty"`
+	Kind       string  `json:"kind"`
+	File       string  `json:"file"`
+	Symbol     string  `json:"symbol,omitempty"`
+	Line       int     `json:"line,omitempty"`
+	EndLine    int     `json:"end_line,omitempty"`
+	Detail     string  `json:"detail,omitempty"`
+	Text       string  `json:"text,omitempty"`
+	Tokens     int     `json:"tokens,omitempty"`
+	Score      float64 `json:"score,omitempty"`
+	Confidence string  `json:"confidence,omitempty"`
 }
 
 // BuildContextRequest is the transport-agnostic input for budgeted cross-file
@@ -276,11 +277,12 @@ type BuildContextResponse struct {
 
 // ImpactItem is one impacted file entry returned by ImpactAnalysis.
 type ImpactItem struct {
-	File    string   `json:"file"`
-	Hops    int      `json:"hops"`
-	Weight  float64  `json:"weight,omitempty"`
-	Symbols []string `json:"symbols,omitempty"`
-	Test    bool     `json:"test,omitempty"`
+	File       string   `json:"file"`
+	Hops       int      `json:"hops"`
+	Weight     float64  `json:"weight,omitempty"`
+	Symbols    []string `json:"symbols,omitempty"`
+	Test       bool     `json:"test,omitempty"`
+	Confidence string   `json:"confidence,omitempty"`
 }
 
 // ImpactAnalysisRequest is the transport-agnostic input for reverse

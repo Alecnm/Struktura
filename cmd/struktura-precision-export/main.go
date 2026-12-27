@@ -461,11 +461,7 @@ func readPrecisionImport(root, path string) (repomap.PrecisionIndex, error) {
 	if err != nil {
 		return repomap.PrecisionIndex{}, fmt.Errorf("read precision import %q: %w", path, err)
 	}
-	var index repomap.PrecisionIndex
-	if err := json.Unmarshal(raw, &index); err != nil {
-		return repomap.PrecisionIndex{}, fmt.Errorf("decode precision import %q: %w", path, err)
-	}
-	return index, nil
+	return decodePrecisionImport(root, raw, path)
 }
 
 func normalizePrecisionIndex(index repomap.PrecisionIndex) repomap.PrecisionIndex {
