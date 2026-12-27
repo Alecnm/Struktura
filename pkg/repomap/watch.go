@@ -17,29 +17,40 @@ type WatchOptions struct {
 	// Interval is the polling interval. Non-positive values default to 2s.
 	Interval time.Duration
 
+	// MaxChangedPaths bounds how many changed paths are refreshed per poll.
+	// Zero uses DefaultWatchMaxChangedPaths; a negative value leaves the list
+	// unbounded. Deferred paths are picked up on subsequent polls.
+	MaxChangedPaths int
+
 	// OnRefresh is called after each change-triggered RefreshPaths call with the
 	// changed relative paths and any refresh error.
 	OnRefresh func(paths []string, err error)
 }
 
+// DefaultWatchMaxChangedPaths bounds one watcher refresh batch.
+const DefaultWatchMaxChangedPaths = 200
+
 // WatcherStats is a point-in-time snapshot of watcher activity.
 type WatcherStats struct {
-	Interval       time.Duration
-	Polls          int64
-	Refreshes      int64
-	RefreshedPaths int64
-	Errors         int64
-	LastRefresh    time.Time
-	LastError      string
-	LastPaths      []string
+	Interval        time.Duration
+	MaxChangedPaths int
+	Polls           int64
+	Refreshes       int64
+	RefreshedPaths  int64
+	DeferredPaths   int64
+	Errors          int64
+	LastRefresh     time.Time
+	LastError       string
+	LastPaths       []string
 }
 
 // Watcher polls repository metadata and incrementally refreshes changed paths
 // through Index.RefreshPaths without parsing unchanged files.
 type Watcher struct {
-	index     *Index
-	interval  time.Duration
-	onRefresh func(paths []string, err error)
+	index           *Index
+	interval        time.Duration
+	maxChangedPaths int
+	onRefresh       func(paths []string, err error)
 
 	mu    sync.Mutex
 	stats WatcherStats
@@ -56,11 +67,19 @@ func (idx *Index) NewWatcher(opts WatchOptions) *Watcher {
 	if interval <= 0 {
 		interval = 2 * time.Second
 	}
+	maxChangedPaths := opts.MaxChangedPaths
+	if maxChangedPaths == 0 {
+		maxChangedPaths = DefaultWatchMaxChangedPaths
+	}
+	if maxChangedPaths < 0 {
+		maxChangedPaths = 0
+	}
 	return &Watcher{
-		index:     idx,
-		interval:  interval,
-		onRefresh: opts.OnRefresh,
-		stats:     WatcherStats{Interval: interval},
+		index:           idx,
+		interval:        interval,
+		maxChangedPaths: maxChangedPaths,
+		onRefresh:       opts.OnRefresh,
+		stats:           WatcherStats{Interval: interval, MaxChangedPaths: maxChangedPaths},
 	}
 }
 
@@ -77,6 +96,15 @@ func (w *Watcher) recordPoll() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.stats.Polls++
+}
+
+func (w *Watcher) recordDeferred(count int) {
+	if count <= 0 {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.stats.DeferredPaths += int64(count)
 }
 
 func (w *Watcher) recordRefresh(paths []string, err error) {
@@ -142,28 +170,61 @@ func (w *Watcher) Run(ctx context.Context) error {
 			}
 			continue
 		}
-		var changed []string
+		var allChanged []string
 		for path, next := range nextStamps {
 			prev, exists := stamps[path]
 			if !exists || prev.size != next.size || !prev.modTime.Equal(next.modTime) {
-				changed = append(changed, path)
+				allChanged = append(allChanged, path)
 			}
 		}
 		for path := range stamps {
 			if _, exists := nextStamps[path]; !exists {
-				changed = append(changed, path)
+				allChanged = append(allChanged, path)
 			}
 		}
-		stamps = nextStamps
+		slices.Sort(allChanged)
+		changed := allChanged
+		if w.maxChangedPaths > 0 && len(changed) > w.maxChangedPaths {
+			w.recordDeferred(len(changed) - w.maxChangedPaths)
+			changed = changed[:w.maxChangedPaths]
+		}
 		if len(changed) == 0 {
+			// Keep unchanged stamps current.
+			for path, next := range nextStamps {
+				if prev, exists := stamps[path]; exists && prev.size == next.size && prev.modTime.Equal(next.modTime) {
+					stamps[path] = next
+				}
+			}
 			continue
 		}
-		slices.Sort(changed)
+		processed := make(map[string]struct{}, len(changed))
+		for _, path := range changed {
+			processed[path] = struct{}{}
+		}
 		refreshErr := w.index.RefreshPaths(ctx, changed)
 		if ctx.Err() != nil && (refreshErr == nil || errors.Is(refreshErr, context.Canceled) || errors.Is(refreshErr, context.DeadlineExceeded)) {
 			return nil
 		}
 		w.recordRefresh(changed, refreshErr)
+		if refreshErr == nil {
+			for path, next := range nextStamps {
+				if _, ok := processed[path]; ok {
+					stamps[path] = next
+					continue
+				}
+				if prev, exists := stamps[path]; exists && prev.size == next.size && prev.modTime.Equal(next.modTime) {
+					stamps[path] = next
+				}
+			}
+			for path := range stamps {
+				if _, exists := nextStamps[path]; exists {
+					continue
+				}
+				if _, ok := processed[path]; ok {
+					delete(stamps, path)
+				}
+			}
+		}
 		if w.onRefresh != nil {
 			w.onRefresh(changed, refreshErr)
 		}

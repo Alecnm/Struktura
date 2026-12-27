@@ -38,6 +38,11 @@ type IndexOptions struct {
 	// storage for Index refresh. Empty disables disk caching.
 	CacheDir string
 
+	// CacheMaxBytes caps the approximate per-file disk cache size in bytes.
+	// Zero uses cache.DefaultMaxBytes, negative disables the cap, and positive
+	// sets an explicit limit.
+	CacheMaxBytes int64
+
 	// RefreshTTL reuses the cached index snapshot without rediscovery or
 	// parsing for this duration. Zero refreshes on every query. Edits become
 	// visible after TTL expiry, Invalidate, or Refresh.
@@ -143,7 +148,13 @@ func NewIndex(root string, opts IndexOptions) (*Index, error) {
 	var snapshots *indexSnapshotStore
 	if strings.TrimSpace(opts.CacheDir) != "" {
 		var err error
-		store, err = cache.NewDiskStore(opts.CacheDir)
+		maxBytes := opts.CacheMaxBytes
+		if maxBytes == 0 {
+			maxBytes = cache.DefaultMaxBytes
+		} else if maxBytes < 0 {
+			maxBytes = 0
+		}
+		store, err = cache.NewDiskStoreLimited(opts.CacheDir, maxBytes)
 		if err != nil {
 			return nil, fmt.Errorf("repomap: open cache: %w", err)
 		}
@@ -182,6 +193,45 @@ func (idx *Index) Close() {
 	idx.lastRefresh = time.Time{}
 	idx.snapshotAttempted = false
 	idx.snapshotLoadWarning = ""
+}
+
+// FileCount returns the number of indexed files currently known to the index.
+func (idx *Index) FileCount() int {
+	idx.mu.Lock()
+	defer idx.mu.Unlock()
+	return len(idx.files)
+}
+
+// FootprintBytes returns a deterministic heuristic estimate of the memory
+// retained by the index (parsed tags, sources metadata, graph, and search
+// index). It is intended for bounded-pool eviction and operational metrics, not
+// as an exact Go heap measurement.
+func (idx *Index) FootprintBytes() int64 {
+	idx.mu.Lock()
+	defer idx.mu.Unlock()
+	var bytes int64
+	for _, file := range idx.files {
+		if file == nil {
+			continue
+		}
+		bytes += 1024 + file.size
+		bytes += int64(len(file.result.Tags)) * 128
+		bytes += int64(len(file.result.Imports)) * 64
+		bytes += int64(len(file.result.TypeBindings)) * 64
+	}
+	if idx.snapshot != nil {
+		bytes += int64(idx.snapshot.graph.EdgeCount()) * 256
+		bytes += int64(len(idx.snapshot.precisionEdges)) * 128
+	}
+	if idx.searchCache != nil {
+		bytes += int64(len(idx.searchCache.Entries)) * 160
+		bytes += int64(len(idx.searchCache.DocFreq)) * 32
+	}
+	bytes += int64(len(idx.warnings)) * 64
+	if bytes < 0 {
+		return 0
+	}
+	return bytes
 }
 
 // Invalidate forces the next query to rediscover the repository, bypassing
@@ -560,6 +610,37 @@ func (idx *Index) refreshLocked(ctx context.Context, force bool) (refreshOutcome
 		warnings.add(fmt.Sprintf("discover %q: %v", failure.Path, failure.Err))
 	}
 
+	var cacheHits map[string]cache.Entry
+	var cacheErrs map[string]error
+	queryBytesByPath := make(map[string][]byte, len(discoverResult.Files))
+	if idx.store != nil {
+		keys := make([]cache.Key, 0, len(discoverResult.Files))
+		for _, file := range discoverResult.Files {
+			if err := ctx.Err(); err != nil {
+				return refreshOutcome{}, fmt.Errorf("query: %w", err)
+			}
+			if err := containment.CheckSize(file.RelativePath, file.Size, idx.maxFileSize); err != nil {
+				continue
+			}
+			if err := unsupportedIndexFileError(file.RelativePath); err != nil {
+				continue
+			}
+			_, queryBytes, resolveErr := idx.resolver.Resolve(file.RelativePath)
+			if resolveErr != nil {
+				continue
+			}
+			queryBytesByPath[file.RelativePath] = queryBytes
+			keys = append(keys, cache.Key{
+				RelativePath:  file.RelativePath,
+				ModTime:       file.ModTime.Round(0),
+				Size:          file.Size,
+				ParserVersion: cache.DefaultParserVersion,
+				QueryHash:     cache.ContentHash(queryBytes),
+			})
+		}
+		cacheHits, cacheErrs = idx.store.GetEntries(keys)
+	}
+
 	next := make(map[string]*indexedFile, len(discoverResult.Files))
 	results := make([]parser.FileResult, 0, len(discoverResult.Files))
 	for _, file := range discoverResult.Files {
@@ -592,30 +673,27 @@ func (idx *Index) refreshLocked(ctx context.Context, force bool) (refreshOutcome
 
 		var queryBytes []byte
 		if idx.store != nil {
-			_, queryBytes, err = idx.resolver.Resolve(file.RelativePath)
-			if err != nil {
-				if parser.IsPerFileNonFatal(err) {
-					warnings.addError(file.RelativePath, err)
-					continue
+			if cachedBytes, ok := queryBytesByPath[file.RelativePath]; ok {
+				queryBytes = cachedBytes
+			} else {
+				_, queryBytes, err = idx.resolver.Resolve(file.RelativePath)
+				if err != nil {
+					if parser.IsPerFileNonFatal(err) {
+						warnings.addError(file.RelativePath, err)
+						continue
+					}
+					return refreshOutcome{}, fmt.Errorf("query: resolve %q: %w", file.RelativePath, err)
 				}
-				return refreshOutcome{}, fmt.Errorf("query: resolve %q: %w", file.RelativePath, err)
 			}
 		}
 
 		var cachedEntry cache.Entry
 		cachedEntryHit := false
 		if idx.store != nil {
-			probeKey := cache.Key{
-				RelativePath:  file.RelativePath,
-				ModTime:       modTime,
-				Size:          file.Size,
-				ParserVersion: cache.DefaultParserVersion,
-				QueryHash:     cache.ContentHash(queryBytes),
-			}
-			entry, hit, getErr := idx.store.GetEntry(probeKey)
-			if getErr != nil {
+			if getErr := cacheErrs[file.RelativePath]; getErr != nil {
 				warnings.add(fmt.Sprintf("cache get %q: %v", file.RelativePath, getErr))
-			} else if hit {
+			}
+			if entry, hit := cacheHits[file.RelativePath]; hit {
 				if entry.Key.ContentHash != "" &&
 					entry.Key.Size == file.Size &&
 					entry.Key.ModTime.Equal(modTime) {

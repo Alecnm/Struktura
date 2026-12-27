@@ -1359,3 +1359,27 @@ func TestIndexNeighborhoodContextCancellation(t *testing.T) {
 		t.Fatalf("Index.Neighborhood error = %v, want context.Canceled", err)
 	}
 }
+
+func TestIndexFootprintAndCacheMaxBytes(t *testing.T) {
+	t.Parallel()
+
+	root := writeQueryFixture(t)
+	cacheDir := t.TempDir()
+	idx, err := NewIndex(root, IndexOptions{CacheDir: cacheDir, CacheMaxBytes: 4096})
+	if err != nil {
+		t.Fatalf("NewIndex: %v", err)
+	}
+	defer idx.Close()
+	if idx.store == nil || idx.store.MaxBytes() != 4096 {
+		t.Fatalf("cache store max bytes = %v, want 4096", idx.store)
+	}
+	if err := idx.Refresh(context.Background()); err != nil {
+		t.Fatalf("Refresh: %v", err)
+	}
+	if got := idx.FileCount(); got == 0 {
+		t.Fatal("FileCount = 0 after Refresh")
+	}
+	if got := idx.FootprintBytes(); got <= 0 {
+		t.Fatalf("FootprintBytes = %d, want > 0", got)
+	}
+}

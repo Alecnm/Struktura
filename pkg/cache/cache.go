@@ -8,6 +8,9 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
+	"sort"
+	"sync"
 	"time"
 
 	"github.com/alecnm/struktura/pkg/parser"
@@ -16,6 +19,10 @@ import (
 // DefaultParserVersion is the canonical parser schema version used in cache
 // keys. Bumping this value invalidates all existing cache entries globally.
 const DefaultParserVersion = "v6"
+
+// DefaultMaxBytes is the default disk cache cap used by NewDiskStoreLimited
+// callers that do not choose an explicit limit (512 MiB).
+const DefaultMaxBytes int64 = 512 << 20
 
 // Key uniquely identifies one parsed file result.
 //
@@ -53,18 +60,59 @@ type Store interface {
 
 // DiskStore is a filesystem-backed cache implementation.
 type DiskStore struct {
-	dir string
+	dir        string
+	maxBytes   int64
+	totalBytes int64
+	mu         sync.Mutex
 }
 
-// NewDiskStore creates a disk-backed store rooted at dir.
+// NewDiskStore creates a disk-backed store rooted at dir with no byte cap.
 //
 // It creates the full directory tree when missing.
 func NewDiskStore(dir string) (*DiskStore, error) {
+	return NewDiskStoreLimited(dir, 0)
+}
+
+// NewDiskStoreLimited creates a disk-backed store with an approximate total
+// size cap in bytes. Oldest entries (by modification time) are evicted after
+// each Put when the cap is exceeded. A non-positive limit disables pruning.
+func NewDiskStoreLimited(dir string, maxBytes int64) (*DiskStore, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, fmt.Errorf("create cache dir %q: %w", dir, err)
 	}
+	if maxBytes < 0 {
+		maxBytes = 0
+	}
+	store := &DiskStore{dir: dir, maxBytes: maxBytes}
+	if maxBytes > 0 {
+		store.totalBytes = directoryGobBytes(dir)
+	}
+	return store, nil
+}
 
-	return &DiskStore{dir: dir}, nil
+func directoryGobBytes(dir string) int64 {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0
+	}
+	var total int64
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".gob" {
+			continue
+		}
+		if info, infoErr := entry.Info(); infoErr == nil {
+			total += info.Size()
+		}
+	}
+	return total
+}
+
+// MaxBytes returns the configured byte cap (0 means unlimited).
+func (s *DiskStore) MaxBytes() int64 {
+	if s == nil {
+		return 0
+	}
+	return s.maxBytes
 }
 
 // ContentHash returns the lowercase hex SHA-256 of content.
@@ -137,7 +185,14 @@ func (s *DiskStore) GetEntry(k Key) (Entry, bool, error) {
 
 // Put writes result for key k via an atomic temp-file rename.
 func (s *DiskStore) Put(k Key, result parser.FileResult) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	target := s.entryPath(k)
+	oldSize := int64(0)
+	if info, statErr := os.Stat(target); statErr == nil {
+		oldSize = info.Size()
+	}
 	tmp, err := os.CreateTemp(s.dir, "cache-*.gob.tmp")
 	if err != nil {
 		return fmt.Errorf("create temp cache file: %w", err)
@@ -163,8 +218,115 @@ func (s *DiskStore) Put(k Key, result parser.FileResult) error {
 		cleanup()
 		return fmt.Errorf("rename temp cache file: %w", err)
 	}
-
+	if info, statErr := os.Stat(target); statErr == nil {
+		s.totalBytes += info.Size() - oldSize
+		if s.totalBytes < 0 {
+			s.totalBytes = 0
+		}
+	}
+	if s.maxBytes > 0 && s.totalBytes > s.maxBytes {
+		s.pruneLocked()
+	}
 	return nil
+}
+
+func (s *DiskStore) pruneLocked() {
+	if s == nil || s.maxBytes <= 0 {
+		return
+	}
+	entries, err := os.ReadDir(s.dir)
+	if err != nil {
+		return
+	}
+	type candidate struct {
+		name    string
+		size    int64
+		modTime time.Time
+	}
+	files := make([]candidate, 0, len(entries))
+	total := int64(0)
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".gob" {
+			continue
+		}
+		info, infoErr := entry.Info()
+		if infoErr != nil {
+			continue
+		}
+		files = append(files, candidate{name: entry.Name(), size: info.Size(), modTime: info.ModTime()})
+		total += info.Size()
+	}
+	if total <= s.maxBytes {
+		s.totalBytes = total
+		return
+	}
+	sort.Slice(files, func(i, j int) bool {
+		if !files[i].modTime.Equal(files[j].modTime) {
+			return files[i].modTime.Before(files[j].modTime)
+		}
+		return files[i].name < files[j].name
+	})
+	for _, file := range files {
+		if total <= s.maxBytes {
+			break
+		}
+		if removeErr := os.Remove(filepath.Join(s.dir, file.name)); removeErr == nil {
+			total -= file.size
+		}
+	}
+	s.totalBytes = total
+}
+
+// GetEntries reads many cache entries concurrently and returns hits keyed by
+// RelativePath plus per-path errors. Cold misses are omitted from both maps.
+func (s *DiskStore) GetEntries(keys []Key) (map[string]Entry, map[string]error) {
+	hits := make(map[string]Entry)
+	errs := make(map[string]error)
+	if s == nil || len(keys) == 0 {
+		return hits, errs
+	}
+	workers := runtime.GOMAXPROCS(0)
+	if workers > len(keys) {
+		workers = len(keys)
+	}
+	if workers < 1 {
+		workers = 1
+	}
+	type result struct {
+		path  string
+		entry Entry
+		hit   bool
+		err   error
+	}
+	jobs := make(chan Key)
+	results := make(chan result, len(keys))
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for key := range jobs {
+				entry, hit, err := s.GetEntry(key)
+				results <- result{path: key.RelativePath, entry: entry, hit: hit, err: err}
+			}
+		}()
+	}
+	for _, key := range keys {
+		jobs <- key
+	}
+	close(jobs)
+	wg.Wait()
+	close(results)
+	for res := range results {
+		if res.err != nil {
+			errs[res.path] = res.err
+			continue
+		}
+		if res.hit {
+			hits[res.path] = res.entry
+		}
+	}
+	return hits, errs
 }
 
 // entryPath computes the stable storage location for key k.

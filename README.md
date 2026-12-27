@@ -167,7 +167,14 @@ token-budgeted cross-file context package around explicit targets and/or a
 query with `signature`, `outline`, or `body` detail levels, neighborhood hints,
 and related tests. `Index.ImpactAnalysis(ctx, model.ImpactAnalysisRequest{...})`
 returns reverse callers up to two hops plus related test files within a token
-budget.
+budget. `Index.FileCount()` and `Index.FootprintBytes()` expose a deterministic
+heuristic of indexed size for pool eviction and operational metrics.
+
+`IndexOptions.CacheMaxBytes` and `Input.CacheMaxBytes` bound the per-file disk
+cache (zero uses the 512 MiB default, negative disables pruning). Cache entries
+are pruned oldest-first after writes; index refreshes batch persistent cache
+reads concurrently. `WatchOptions.MaxChangedPaths` bounds watcher refresh
+batches (default 200, deferred paths are processed on later polls).
 
 ## CLI
 

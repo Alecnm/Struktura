@@ -60,6 +60,11 @@ type Input struct {
 	// Empty string disables caching.
 	CacheDir string
 
+	// CacheMaxBytes caps the approximate disk cache size in bytes. Zero uses
+	// cache.DefaultMaxBytes, a negative value disables the cap, and a positive
+	// value sets an explicit limit.
+	CacheMaxBytes int64
+
 	// MaxContextWindow is the fallback token limit when TokenLimit is zero.
 	MaxContextWindow int
 
@@ -164,7 +169,13 @@ func generateRepoMapWithHooks(ctx context.Context, input Input, onParse, onTreeC
 
 	var store *cache.DiskStore
 	if strings.TrimSpace(input.CacheDir) != "" {
-		store, err = cache.NewDiskStore(input.CacheDir)
+		maxBytes := input.CacheMaxBytes
+		if maxBytes == 0 {
+			maxBytes = cache.DefaultMaxBytes
+		} else if maxBytes < 0 {
+			maxBytes = 0
+		}
+		store, err = cache.NewDiskStoreLimited(input.CacheDir, maxBytes)
 		if err != nil {
 			return model.MapResult{}, Report{}, fmt.Errorf("repomap: open cache: %w", err)
 		}

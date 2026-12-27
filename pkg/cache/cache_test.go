@@ -702,3 +702,79 @@ func fmtInt(v int) string {
 }
 
 var _ cache.Store = (*cache.DiskStore)(nil)
+
+func TestDiskStoreLimitEvictsOldestEntries(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	store, err := cache.NewDiskStoreLimited(dir, 900)
+	if err != nil {
+		t.Fatalf("NewDiskStoreLimited returned error: %v", err)
+	}
+	if store.MaxBytes() != 900 {
+		t.Fatalf("MaxBytes = %d, want 900", store.MaxBytes())
+	}
+	keys := make([]cache.Key, 0, 6)
+	for i := 0; i < 6; i++ {
+		key := makeKey("pkg/file"+string(rune('a'+i))+".go", time.Unix(1700000000+int64(i), 0), int64(100+i), cache.DefaultParserVersion, "q")
+		result := makeResult(key.RelativePath, languages.LanguageGo, []model.Tag{{Kind: model.KindDef, Symbol: "Symbol" + string(rune('A'+i)), Line: i + 1, Column: 1}}, nil)
+		if err := store.Put(key, result); err != nil {
+			t.Fatalf("Put(%d) returned error: %v", i, err)
+		}
+		keys = append(keys, key)
+		time.Sleep(5 * time.Millisecond)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatalf("ReadDir: %v", err)
+	}
+	total := int64(0)
+	for _, entry := range entries {
+		info, infoErr := entry.Info()
+		if infoErr != nil {
+			continue
+		}
+		total += info.Size()
+	}
+	if total > 900 {
+		t.Fatalf("cache dir total bytes = %d, want <= 900", total)
+	}
+	hits := 0
+	for _, key := range keys {
+		if _, ok, getErr := store.Get(key); getErr != nil {
+			t.Fatalf("Get: %v", getErr)
+		} else if ok {
+			hits++
+		}
+	}
+	if hits == len(keys) || hits == 0 {
+		t.Fatalf("hits = %d of %d, expected partial eviction", hits, len(keys))
+	}
+}
+
+func TestDiskStoreGetEntriesBatch(t *testing.T) {
+	t.Parallel()
+
+	store := mustStore(t)
+	keys := make([]cache.Key, 0, 3)
+	for i, rel := range []string{"pkg/a.go", "pkg/b.go", "pkg/c.go"} {
+		key := makeKey(rel, time.Unix(1700000100+int64(i), 0), int64(10+i), cache.DefaultParserVersion, "q")
+		if err := store.Put(key, makeResult(rel, languages.LanguageGo, []model.Tag{{Kind: model.KindDef, Symbol: "S" + string(rune('A'+i)), Line: 1, Column: 1}}, nil)); err != nil {
+			t.Fatalf("Put %s: %v", rel, err)
+		}
+		keys = append(keys, key)
+	}
+	miss := makeKey("pkg/missing.go", time.Unix(1700000200, 0), 1, cache.DefaultParserVersion, "q")
+	hits, errs := store.GetEntries(append(keys, miss))
+	if len(errs) != 0 {
+		t.Fatalf("GetEntries errors: %v", errs)
+	}
+	if len(hits) != 3 {
+		t.Fatalf("GetEntries hits = %d, want 3", len(hits))
+	}
+	for _, key := range keys {
+		if _, ok := hits[key.RelativePath]; !ok {
+			t.Fatalf("missing batch hit for %s", key.RelativePath)
+		}
+	}
+}

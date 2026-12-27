@@ -85,3 +85,56 @@ func Caller() {
 	}
 
 }
+
+func TestWatcherBoundsChangedPathsPerPoll(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	for _, name := range []string{"a.go", "b.go", "c.go"} {
+		writeFile(t, filepath.Join(root, name), "package main\n\nfunc F() {}\n")
+	}
+	idx, err := NewIndex(root, IndexOptions{})
+	if err != nil {
+		t.Fatalf("NewIndex: %v", err)
+	}
+	defer idx.Close()
+	if err := idx.Refresh(context.Background()); err != nil {
+		t.Fatalf("initial Refresh: %v", err)
+	}
+	watcher := idx.NewWatcher(WatchOptions{Interval: 15 * time.Millisecond, MaxChangedPaths: 1})
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- watcher.Run(ctx) }()
+	t.Cleanup(func() { cancel() })
+
+	deadline := time.Now().Add(2 * time.Second)
+	for watcher.Stats().Polls == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("watcher did not start polling")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	for _, name := range []string{"a.go", "b.go", "c.go"} {
+		writeFile(t, filepath.Join(root, name), "package main\n\nfunc F() {}\n\nfunc G() {}\n")
+	}
+	deadline = time.Now().Add(4 * time.Second)
+	for {
+		stats := watcher.Stats()
+		if stats.Refreshes >= 3 && stats.DeferredPaths > 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for bounded watcher refreshes: %+v", stats)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Watcher.Run: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("watcher did not stop")
+	}
+}
