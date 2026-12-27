@@ -21,8 +21,10 @@ import (
 	tshcl "github.com/alexaandru/go-sitter-forest/hcl"
 	tsjava "github.com/alexaandru/go-sitter-forest/java"
 	tsjavascript "github.com/alexaandru/go-sitter-forest/javascript"
+	tsjson "github.com/alexaandru/go-sitter-forest/json"
 	tskotlin "github.com/alexaandru/go-sitter-forest/kotlin"
 	tslua "github.com/alexaandru/go-sitter-forest/lua"
+	tsmarkdown "github.com/alexaandru/go-sitter-forest/markdown"
 	tsocaml "github.com/alexaandru/go-sitter-forest/ocaml"
 	tsphp "github.com/alexaandru/go-sitter-forest/php"
 	tspython "github.com/alexaandru/go-sitter-forest/python"
@@ -32,7 +34,9 @@ import (
 	tsscala "github.com/alexaandru/go-sitter-forest/scala"
 	tssolidity "github.com/alexaandru/go-sitter-forest/solidity"
 	tsswift "github.com/alexaandru/go-sitter-forest/swift"
+	tstoml "github.com/alexaandru/go-sitter-forest/toml"
 	tstypescript "github.com/alexaandru/go-sitter-forest/typescript"
+	tsyaml "github.com/alexaandru/go-sitter-forest/yaml"
 	sitter "github.com/alexaandru/go-tree-sitter-bare"
 
 	"github.com/alecnm/struktura/pkg/languages"
@@ -313,6 +317,11 @@ func (e Engine) parseFile(ctx context.Context, path string, content []byte, want
 			}
 
 			symbol := strings.TrimSpace(capture.node.Content(parseContent))
+			if (lang == languages.LanguageYAML || lang == languages.LanguageTOML) && len(symbol) >= 2 {
+				if (symbol[0] == '"' && symbol[len(symbol)-1] == '"') || (symbol[0] == '\'' && symbol[len(symbol)-1] == '\'') {
+					symbol = strings.TrimSpace(symbol[1 : len(symbol)-1])
+				}
+			}
 			if symbol == "" {
 				continue
 			}
@@ -571,10 +580,14 @@ func LanguageGrammar(lang languages.Language) *sitter.Language {
 		return sitter.NewLanguage(tsjava.GetLanguage())
 	case languages.LanguageJavaScript:
 		return sitter.NewLanguage(tsjavascript.GetLanguage())
+	case languages.LanguageJSON:
+		return sitter.NewLanguage(tsjson.GetLanguage())
 	case languages.LanguageKotlin:
 		return sitter.NewLanguage(tskotlin.GetLanguage())
 	case languages.LanguageLua:
 		return sitter.NewLanguage(tslua.GetLanguage())
+	case languages.LanguageMarkdown:
+		return sitter.NewLanguage(tsmarkdown.GetLanguage())
 	case languages.LanguageOCaml:
 		return sitter.NewLanguage(tsocaml.GetLanguage())
 	case languages.LanguagePHP:
@@ -593,6 +606,10 @@ func LanguageGrammar(lang languages.Language) *sitter.Language {
 		return sitter.NewLanguage(tssolidity.GetLanguage())
 	case languages.LanguageSwift:
 		return sitter.NewLanguage(tsswift.GetLanguage())
+	case languages.LanguageTOML:
+		return sitter.NewLanguage(tstoml.GetLanguage())
+	case languages.LanguageYAML:
+		return sitter.NewLanguage(tsyaml.GetLanguage())
 	case languages.LanguageTypeScript, languages.LanguageVue:
 		return sitter.NewLanguage(tstypescript.GetLanguage())
 	default:

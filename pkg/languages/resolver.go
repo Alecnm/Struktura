@@ -33,6 +33,8 @@ const (
 	LanguageJavaScript Language = "javascript"
 	LanguageKotlin     Language = "kotlin"
 	LanguageLua        Language = "lua"
+	LanguageMarkdown   Language = "markdown"
+	LanguageJSON       Language = "json"
 	LanguageOCaml      Language = "ocaml"
 	LanguageQL         Language = "ql"
 	LanguageSolidity   Language = "solidity"
@@ -43,6 +45,8 @@ const (
 	LanguageRust       Language = "rust"
 	LanguageScala      Language = "scala"
 	LanguageSwift      Language = "swift"
+	LanguageTOML       Language = "toml"
+	LanguageYAML       Language = "yaml"
 )
 
 var extensionToLanguage = map[string]Language{
@@ -84,6 +88,12 @@ var extensionToLanguage = map[string]Language{
 	".vue":        LanguageVue,
 	".mts":        LanguageTypeScript,
 	".properties": LanguageHCL,
+	".md":         LanguageMarkdown,
+	".markdown":   LanguageMarkdown,
+	".json":       LanguageJSON,
+	".toml":       LanguageTOML,
+	".yaml":       LanguageYAML,
+	".yml":        LanguageYAML,
 }
 
 // UnsupportedLanguageError signals a file extension not mapped to a known language.

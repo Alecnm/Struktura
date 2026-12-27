@@ -685,7 +685,7 @@ func TestIndexReusesSnapshotWithUnsupportedFiles(t *testing.T) {
 
 	root := writeQueryFixture(t)
 	writeFile(t, filepath.Join(root, "notes.txt"), "unsupported\n")
-	writeFile(t, filepath.Join(root, "data.json"), "{}\n")
+	writeFile(t, filepath.Join(root, "data.xyz"), "unsupported\n")
 
 	idx, err := NewIndex(root, IndexOptions{})
 	if err != nil {
@@ -721,7 +721,7 @@ func TestIndexReusesSnapshotWithUnsupportedFiles(t *testing.T) {
 	joined := strings.Join(second.Warnings, "\n")
 	if !strings.Contains(joined, "unsupported language") ||
 		!strings.Contains(joined, ".txt") ||
-		!strings.Contains(joined, ".json") {
+		!strings.Contains(joined, ".xyz") {
 		t.Fatalf("warnings missing summarized unsupported files: %v", second.Warnings)
 	}
 }

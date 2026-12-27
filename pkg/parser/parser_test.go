@@ -1226,8 +1226,10 @@ func TestEmbeddedQueriesCompileForSupportedGrammars(t *testing.T) {
 		languages.LanguageHCL,
 		languages.LanguageJava,
 		languages.LanguageJavaScript,
+		languages.LanguageJSON,
 		languages.LanguageKotlin,
 		languages.LanguageLua,
+		languages.LanguageMarkdown,
 		languages.LanguageOCaml,
 		languages.LanguagePHP,
 		languages.LanguagePython,
@@ -1237,7 +1239,9 @@ func TestEmbeddedQueriesCompileForSupportedGrammars(t *testing.T) {
 		languages.LanguageScala,
 		languages.LanguageSolidity,
 		languages.LanguageSwift,
+		languages.LanguageTOML,
 		languages.LanguageTypeScript,
+		languages.LanguageYAML,
 	}
 	for _, lang := range supported {
 		queryText, err := resolver.LoadQuery(lang)
@@ -1289,6 +1293,10 @@ func TestAdvertisedLanguagesParseMinimalFixture(t *testing.T) {
 		{path: "main.sol", content: "contract Sample { function run() public {} }\n"},
 		{path: "main.swift", content: "func run() {}\n"},
 		{path: "main.ts", content: "function run(): void {}\n"},
+		{path: "main.md", content: "# Sample\n"},
+		{path: "main.json", content: "{\"name\": \"sample\"}\n"},
+		{path: "main.yaml", content: "name: sample\n"},
+		{path: "main.toml", content: "name = \"sample\"\n"},
 	}
 
 	for _, tc := range fixtures {

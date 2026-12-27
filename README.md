@@ -53,8 +53,9 @@ available. Release builds are produced by `.github/workflows/release.yml` with
 ## Features
 
 - Tree-sitter parsing for Arduino, C, C++, C#, D, Dart, Elisp, Elixir, Elm, Go,
-  HCL, Java, JavaScript, Kotlin, Lua, OCaml, PHP, Python, QL, Ruby, Rust, Scala,
-  Solidity, Swift, TypeScript, Vue single-file components, and Blade templates.
+  HCL, Java, JavaScript, JSON, Kotlin, Lua, Markdown, OCaml, PHP, Python, QL,
+  Ruby, Rust, Scala, Solidity, Swift, TOML, TypeScript, Vue single-file
+  components, YAML, and Blade templates.
 - Deterministic token-bounded repository maps with chat/mentioned/changed/git
   ranking boosts.
 - Reusable `repomap.Index` with parse caches, atomic persistent snapshots,
@@ -234,8 +235,9 @@ Unsupported-language warnings are summarized by extension by default. Use
 Grammar-backed languages supported by the parser:
 
 Arduino, C, C++, C#, D, Dart, Elisp, Elixir, Elm, Go, HCL, Java, JavaScript,
-Kotlin, Lua, OCaml, PHP, Python, QL, Ruby, Rust, Scala, Solidity, Swift,
-TypeScript, Vue single-file components, and Blade templates (`.blade.php`).
+JSON, Kotlin, Lua, Markdown, OCaml, PHP, Python, QL, Ruby, Rust, Scala,
+Solidity, Swift, TOML, TypeScript, Vue single-file components, YAML, and Blade
+templates (`.blade.php`).
 
 Vue extraction includes component/template references, `<script>`/
 `<script setup>` symbols, `defineProps`/`defineEmits` definitions (typed
@@ -245,7 +247,11 @@ template expression references (`{{ }}`, `:prop`, `@event`, `v-if`, `v-for`,
 component definitions/references, `@include`/`@extends`/`@component`/
 `@livewire` dependencies, echo expressions, inline `@php(...)`, and
 `@php...@endphp` blocks; `@verbatim` regions are ignored. Inertia Vue pages use
-the same Vue extraction path.
+the same Vue extraction path. Config/document languages extract definition keys
+and document sections: JSON object keys, YAML mapping keys (for example
+`package.yaml`/CI configs), TOML table/key definitions, and Markdown headings.
+Language coverage was expanded from real-corpus unsupported-file reports; see
+[`docs/language-coverage.md`](docs/language-coverage.md).
 
 The resolver recognizes only grammar-backed languages. Parsing uses the
 maintained `github.com/alexaandru/go-tree-sitter-bare` binding with pinned

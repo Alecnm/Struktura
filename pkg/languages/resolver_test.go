@@ -47,6 +47,10 @@ func TestDetectLanguageSupportedExpandedSet(t *testing.T) {
 		{path: "src/config.el", want: LanguageElisp},
 		{path: "src/query.ql", want: LanguageQL},
 		{path: "src/contract.sol", want: LanguageSolidity},
+		{path: "README.md", want: LanguageMarkdown},
+		{path: "package.json", want: LanguageJSON},
+		{path: "config.yaml", want: LanguageYAML},
+		{path: "pyproject.toml", want: LanguageTOML},
 	}
 
 	for _, tt := range tests {
@@ -62,7 +66,7 @@ func TestDetectLanguageSupportedExpandedSet(t *testing.T) {
 		})
 	}
 
-	unsupportedPaths := []string{"src/notes.txt", "src/data.json", "src/archive.tar.gz"}
+	unsupportedPaths := []string{"src/notes.txt", "src/data.bin", "src/archive.tar.gz"}
 	for _, path := range unsupportedPaths {
 		path := path
 		t.Run(path, func(t *testing.T) {
@@ -76,7 +80,7 @@ func TestDetectLanguageSupportedExpandedSet(t *testing.T) {
 }
 
 func TestDetectLanguageUnsupported(t *testing.T) {
-	_, err := DetectLanguage("README.md")
+	_, err := DetectLanguage("README.txt")
 	if err == nil {
 		t.Fatalf("expected error for unsupported extension")
 	}
