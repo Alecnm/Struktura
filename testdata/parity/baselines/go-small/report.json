@@ -1,0 +1,49 @@
+{
+  "python_repomapper_version": "0.1.0",
+  "snapshot": "go-small",
+  "token_limit": 4096,
+  "token_count": 379,
+  "files": [
+    {
+      "path": "greet.go",
+      "rank": 3.41014450570625
+    },
+    {
+      "path": "config.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "handlers.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "main.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "math.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "router.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "service.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "store.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "util.go",
+      "rank": 1.8433172771437498
+    },
+    {
+      "path": "version.go",
+      "rank": 1.8433172771437498
+    }
+  ],
+  "map_text": "│package main\n(Rank value: 3.4101)\n\n█\n│func Greet(name string) string {\n█\tif name == \"\" {\n│\t\treturn \"hello\"\n│\t}\n│\treturn \"hello, \" + name\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│import \"fmt\"\n│\n│func main() {\n█\tfmt.Println(Greet(\"world\"))\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│type Config struct {\n█\tPort int\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│type Store interface {\n█\tGet(key string) (string, bool)\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│func Clamp(v, low, high int) int {\n█\tif v < low {\n│\t\treturn low\n│\t}\n│\tif v > high {\n│\t\treturn high\n│\t}\n│\treturn v\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│const Version = \"0.1.0\"\n\n│package main\n(Rank value: 1.8433)\n\n█\n│func Add(a, b int) int {\n█\treturn a + b\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│func HandlePing() string {\n█\treturn \"pong\"\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│func Routes() []string {\n█\treturn []string{\"/ping\", \"/health\"}\n│}\n\n│package main\n(Rank value: 1.8433)\n\n█\n│type Service struct{}\n█\n│func (s Service) Name() string {\n█\treturn \"go-small\"\n│}"
+}

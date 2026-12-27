@@ -1,0 +1,115 @@
+{
+  "results": [
+    {
+      "Path": "main.go",
+      "Language": "go",
+      "Tags": [
+        {
+          "kind": "def",
+          "symbol": "add",
+          "line": 3,
+          "column": 6,
+          "end_line": 5
+        },
+        {
+          "kind": "ref",
+          "symbol": "int",
+          "line": 3,
+          "column": 15,
+          "end_line": 3
+        },
+        {
+          "kind": "ref",
+          "symbol": "int",
+          "line": 3,
+          "column": 20,
+          "end_line": 3
+        },
+        {
+          "kind": "def",
+          "symbol": "main",
+          "line": 7,
+          "column": 6,
+          "end_line": 10
+        },
+        {
+          "kind": "ref",
+          "symbol": "add",
+          "line": 8,
+          "column": 6,
+          "end_line": 8
+        },
+        {
+          "kind": "ref",
+          "symbol": "multiply",
+          "line": 9,
+          "column": 6,
+          "end_line": 9
+        }
+      ],
+      "TypeBindings": [
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "Report": {
+        "path": "main.go",
+        "def_count": 2,
+        "ref_count": 4
+      }
+    },
+    {
+      "Path": "util.go",
+      "Language": "go",
+      "Tags": [
+        {
+          "kind": "def",
+          "symbol": "multiply",
+          "line": 3,
+          "column": 6,
+          "end_line": 5
+        },
+        {
+          "kind": "ref",
+          "symbol": "int",
+          "line": 3,
+          "column": 20,
+          "end_line": 3
+        },
+        {
+          "kind": "ref",
+          "symbol": "int",
+          "line": 3,
+          "column": 25,
+          "end_line": 3
+        }
+      ],
+      "TypeBindings": [
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        }
+      ],
+      "Report": {
+        "path": "util.go",
+        "def_count": 1,
+        "ref_count": 2
+      }
+    }
+  ],
+  "failures": [
+    {
+      "path": "unsupported.txt",
+      "error": "unsupported language for \"unsupported.txt\" (extension \".txt\")"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+testdata/sample/alpha.go  (rank: 0.9000)
+type Alpha struct{}
+⋮...
+func BuildAlpha() Alpha {
+
+testdata/sample/beta.go  (rank: 0.4000)
+func Beta() string {

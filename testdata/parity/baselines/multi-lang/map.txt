@@ -1,0 +1,118 @@
+│package main
+(Rank value: 2.3947)
+
+█
+│type User struct {
+█	ID int
+│}
+
+│package main
+(Rank value: 1.6408)
+
+█
+│func Answer() int {
+█	return 42
+│}
+
+│package main
+(Rank value: 0.8869)
+
+█
+│func Max(a, b int) int {
+█	if a > b {
+│		return a
+│	}
+│	return b
+│}
+
+│def parse_line(line: str) -> list[str]:
+(Rank value: 0.8869)
+
+█    return line.split(",")
+
+│package main
+(Rank value: 0.8869)
+
+█
+│func Count(users []User) int {
+█	return len(users)
+│}
+
+│function ping() {
+(Rank value: 0.8869)
+
+█  return "pong";
+│}
+│
+│module.exports = { ping };
+
+│export interface Store {
+(Rank value: 0.8869)
+
+█  get(key: string): string | undefined;
+█}
+
+│import { routes } from "./routes";
+(Rank value: 0.8869)
+
+│
+│export function boot(): number {
+█  return routes.length;
+│}
+
+│package main
+(Rank value: 0.8869)
+
+█
+│type Repo interface {
+█	List() []User
+│}
+
+│class Worker:
+(Rank value: 0.8869)
+
+█    def run(self) -> str:
+█        return "ok"
+
+│def slugify(name: str) -> str:
+(Rank value: 0.8869)
+
+█    return name.lower().replace(" ", "-")
+
+│def add(a: int, b: int) -> int:
+(Rank value: 0.8869)
+
+█    return a + b
+
+│export function title(input: string): string {
+(Rank value: 0.8869)
+
+█  return input.trim();
+│}
+
+│export function sum(a: number, b: number): number {
+(Rank value: 0.8869)
+
+█  return a + b;
+│}
+
+│package main
+(Rank value: 0.8869)
+
+█
+│func Route() string {
+█	return "/"
+│}
+
+│def fetch_user(user_id: int) -> dict:
+(Rank value: 0.8869)
+
+█    return {"id": user_id}
+
+│package main
+(Rank value: 0.8869)
+
+█
+│func main() {
+█	_ = Answer()
+│}

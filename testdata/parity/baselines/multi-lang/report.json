@@ -1,0 +1,77 @@
+{
+  "python_repomapper_version": "0.1.0",
+  "snapshot": "multi-lang",
+  "token_limit": 4096,
+  "token_count": 528,
+  "files": [
+    {
+      "path": "model.go",
+      "rank": 2.394672500744318
+    },
+    {
+      "path": "logic.go",
+      "rank": 1.6407954733149572
+    },
+    {
+      "path": "app.js",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "app.ts",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "client.py",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "format.ts",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "helpers.py",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "http.go",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "index.ts",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "main.go",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "math_utils.py",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "parsers.py",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "repo.go",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "service.go",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "store.ts",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "util.go",
+      "rank": 0.8869184458855965
+    },
+    {
+      "path": "worker.py",
+      "rank": 0.8869184458855965
+    }
+  ],
+  "map_text": "│package main\n(Rank value: 2.3947)\n\n█\n│type User struct {\n█\tID int\n│}\n\n│package main\n(Rank value: 1.6408)\n\n█\n│func Answer() int {\n█\treturn 42\n│}\n\n│package main\n(Rank value: 0.8869)\n\n█\n│func Max(a, b int) int {\n█\tif a > b {\n│\t\treturn a\n│\t}\n│\treturn b\n│}\n\n│def parse_line(line: str) -> list[str]:\n(Rank value: 0.8869)\n\n█    return line.split(\",\")\n\n│package main\n(Rank value: 0.8869)\n\n█\n│func Count(users []User) int {\n█\treturn len(users)\n│}\n\n│function ping() {\n(Rank value: 0.8869)\n\n█  return \"pong\";\n│}\n│\n│module.exports = { ping };\n\n│export interface Store {\n(Rank value: 0.8869)\n\n█  get(key: string): string | undefined;\n█}\n\n│import { routes } from \"./routes\";\n(Rank value: 0.8869)\n\n│\n│export function boot(): number {\n█  return routes.length;\n│}\n\n│package main\n(Rank value: 0.8869)\n\n█\n│type Repo interface {\n█\tList() []User\n│}\n\n│class Worker:\n(Rank value: 0.8869)\n\n█    def run(self) -> str:\n█        return \"ok\"\n\n│def slugify(name: str) -> str:\n(Rank value: 0.8869)\n\n█    return name.lower().replace(\" \", \"-\")\n\n│def add(a: int, b: int) -> int:\n(Rank value: 0.8869)\n\n█    return a + b\n\n│export function title(input: string): string {\n(Rank value: 0.8869)\n\n█  return input.trim();\n│}\n\n│export function sum(a: number, b: number): number {\n(Rank value: 0.8869)\n\n█  return a + b;\n│}\n\n│package main\n(Rank value: 0.8869)\n\n█\n│func Route() string {\n█\treturn \"/\"\n│}\n\n│def fetch_user(user_id: int) -> dict:\n(Rank value: 0.8869)\n\n█    return {\"id\": user_id}\n\n│package main\n(Rank value: 0.8869)\n\n█\n│func main() {\n█\t_ = Answer()\n│}"
+}

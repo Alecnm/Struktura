@@ -1,0 +1,129 @@
+{
+  "python_repomapper_version": "0.1.0",
+  "snapshot": "go-medium",
+  "token_limit": 4096,
+  "token_count": 1389,
+  "files": [
+    {
+      "path": "task.go",
+      "rank": 1.554775144699341
+    },
+    {
+      "path": "memory_store.go",
+      "rank": 1.1224112175365875
+    },
+    {
+      "path": "config.go",
+      "rank": 1.0653094519147577
+    },
+    {
+      "path": "store.go",
+      "rank": 0.959255986608393
+    },
+    {
+      "path": "runner.go",
+      "rank": 0.9021542209865635
+    },
+    {
+      "path": "api_client.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "contextutil.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "decoder.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "encoder.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "errors.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "http_handlers.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "http_routes.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "ids.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "logger.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "main.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "math.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "noop_logger.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "options.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "parser.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "pathutil.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "queue.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "retry.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "scheduler.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "service_a.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "service_b.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "service_c.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "strings.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "timeutil.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "validate.go",
+      "rank": 0.5758437591301747
+    },
+    {
+      "path": "worker.go",
+      "rank": 0.5758437591301747
+    }
+  ],
+  "map_text": "│package main\n(Rank value: 1.5548)\n\n█\n│type Task struct {\n█\tID    string\n│\tTitle string\n│}\n\n│package main\n(Rank value: 1.1224)\n\n█\n│type MemoryStore struct {\n█\tdata map[string]string\n│}\n│\n│func NewMemoryStore() *MemoryStore {\n█\treturn &MemoryStore{data: make(map[string]string)}\n│}\n│\n│func (m *MemoryStore) Put(key, value string) {\n█\tm.data[key] = value\n│}\n│\n│func (m *MemoryStore) Get(key string) (string, bool) {\n█\tv, ok := m.data[key]\n│\treturn v, ok\n│}\n\n│package main\n(Rank value: 1.0653)\n\n█\n│type Config struct {\n█\tWorkers int\n│\tName    string\n│}\n\n│package main\n(Rank value: 0.9593)\n\n█\n│type Store interface {\n█\tPut(key, value string)\n│\tGet(key string) (string, bool)\n│}\n\n│package main\n(Rank value: 0.9022)\n\n█\n│type Runner struct {\n█\tstore Store\n│}\n│\n│func NewRunner(store Store) Runner {\n█\treturn Runner{store: store}\n│}\n│\n│func (r Runner) Run(id string) string {\n█\tr.store.Put(id, \"done\")\n│\treturn id\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type Worker struct {\n█\tID int\n│}\n│\n│func (w Worker) String() string {\n█\treturn \"worker\"\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func ValidName(name string) bool {\n█\treturn len(name) >= 3\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│import \"time\"\n│\n│func DayStart(t time.Time) time.Time {\n█\ty, m, d := t.Date()\n│\treturn time.Date(y, m, d, 0, 0, 0, 0, t.Location())\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type ServiceC struct{}\n█\n│func (ServiceC) Do() string { return \"c\" }\n\n│package main\n(Rank value: 0.5758)\n\n█\n│import \"errors\"\n│\n│var ErrNotFound = errors.New(\"not found\")\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Decode(b []byte) string {\n█\treturn string(b)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│import \"context\"\n│\n│func WithValue(ctx context.Context, key, value string) context.Context {\n█\treturn context.WithValue(ctx, key, value)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Reverse(s string) string {\n█\tr := []rune(s)\n│\tfor i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n│\t\tr[i], r[j] = r[j], r[i]\n│\t}\n│\treturn string(r)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│import \"fmt\"\n│\n│func main() {\n█\tr := NewRunner(NewMemoryStore())\n│\tfmt.Println(r.Run(\"job-1\"))\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type NoopLogger struct{}\n█\n│func (NoopLogger) Info(string) {}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Schedule(tasks []Task) int {\n█\treturn len(tasks)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Healthz() string {\n█\treturn \"ok\"\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type APIClient struct {\n█\tBaseURL string\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type Queue struct {\n█\titems []Task\n│}\n│\n│func (q *Queue) Push(t Task) {\n█\tq.items = append(q.items, t)\n│}\n│\n│func (q *Queue) Len() int {\n█\treturn len(q.items)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type Option func(*Config)\n█\n│func WithWorkers(n int) Option {\n█\treturn func(c *Config) { c.Workers = n }\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Encode(s string) []byte {\n█\treturn []byte(s)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Parse(input string) []string {\n█\treturn []string{input}\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type ServiceA struct{}\n█\n│func (ServiceA) Do() string { return \"a\" }\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func RetryCount(max int) int {\n█\tif max < 0 {\n│\t\treturn 0\n│\t}\n│\treturn max\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│import \"path/filepath\"\n│\n│func Join(elem ...string) string {\n█\treturn filepath.Join(elem...)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func NextID(seed int) int {\n█\treturn seed + 1\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Routes() []string {\n█\treturn []string{\"/healthz\", \"/tasks\"}\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│func Sum(values ...int) int {\n█\ttotal := 0\n│\tfor _, v := range values {\n│\t\ttotal += v\n│\t}\n│\treturn total\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type Logger interface {\n█\tInfo(msg string)\n│}\n\n│package main\n(Rank value: 0.5758)\n\n█\n│type ServiceB struct{}\n█\n│func (ServiceB) Do() string { return \"b\" }"
+}

@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run validation tests
+        run: |
+          go test ./... -count=1
+          go test -tags parity ./pkg/repomap/ -count=1
+
+  build:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            runner: ubuntu-latest
+            cc: gcc
+          - goos: linux
+            goarch: arm64
+            runner: ubuntu-latest
+            cc: aarch64-linux-gnu-gcc
+          - goos: darwin
+            goarch: amd64
+            runner: macos-latest
+            cc: clang -arch x86_64
+          - goos: darwin
+            goarch: arm64
+            runner: macos-latest
+            cc: clang -arch arm64
+          - goos: windows
+            goarch: amd64
+            runner: windows-latest
+            cc: gcc
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install ARM64 cross compiler
+        if: matrix.goos == 'linux' && matrix.goarch == 'arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Install MinGW
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: choco install mingw -y --no-progress
+
+      - name: Build and package
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CC: ${{ matrix.cc }}
+          CGO_ENABLED: "1"
+          VERSION: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          suffix=""
+          if [ "${GOOS}" = "windows" ]; then
+            suffix=".exe"
+          fi
+          stage="stage-${GOOS}-${GOARCH}"
+          rm -rf "${stage}"
+          mkdir -p "${stage}" dist
+          for cmd in repomapper struktura-precision-export; do
+            go build -trimpath \
+              -ldflags "-s -w -X github.com/alecnm/struktura/internal/version.buildVersion=${VERSION} -X github.com/alecnm/struktura/internal/version.buildCommit=${COMMIT} -X github.com/alecnm/struktura/internal/version.buildDate=${build_date}" \
+              -o "${stage}/${cmd}${suffix}" "./cmd/${cmd}"
+          done
+          cp LICENSE README.md "${stage}/"
+          archive="struktura_${VERSION}_${GOOS}_${GOARCH}.tar.gz"
+          tar -C "${stage}" -czf "dist/${archive}" .
+          rm -rf "${stage}"
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: struktura-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum struktura_* > checksums.txt
+          cat checksums.txt
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

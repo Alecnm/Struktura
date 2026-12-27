@@ -1,0 +1,201 @@
+{
+  "python_repomapper_version": "0.1.0",
+  "snapshot": "go-large",
+  "token_limit": 4096,
+  "token_count": 1344,
+  "files": [
+    {
+      "path": "file01.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file02.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file03.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file04.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file05.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file06.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file07.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file08.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file09.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file10.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file11.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file12.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file13.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file14.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file15.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file16.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file17.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file18.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file19.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file20.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file21.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file22.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file23.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file24.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file25.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file26.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file27.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file28.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file29.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file30.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file31.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file32.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file33.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file34.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file35.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file36.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file37.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file38.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file39.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file40.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file41.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file42.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file43.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file44.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file45.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file46.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file47.go",
+      "rank": 0.41666666666666685
+    },
+    {
+      "path": "file48.go",
+      "rank": 0.41666666666666685
+    }
+  ],
+  "map_text": "│package golarge\n(Rank value: 0.4167)\n\n█\n│func F28() int { return 28 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F42() int { return 42 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F48() int { return 48 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F32() int { return 32 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F21() int { return 21 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F43() int { return 43 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F20() int { return 20 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F23() int { return 23 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F01() int { return 1 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F09() int { return 9 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F07() int { return 7 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F38() int { return 38 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F27() int { return 27 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F37() int { return 37 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F13() int { return 13 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F14() int { return 14 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F47() int { return 47 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F24() int { return 24 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F35() int { return 35 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F15() int { return 15 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F22() int { return 22 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F12() int { return 12 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F31() int { return 31 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F36() int { return 36 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F03() int { return 3 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F39() int { return 39 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F41() int { return 41 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F18() int { return 18 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F34() int { return 34 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F30() int { return 30 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F46() int { return 46 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F08() int { return 8 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F29() int { return 29 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F11() int { return 11 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F06() int { return 6 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F16() int { return 16 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F33() int { return 33 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F45() int { return 45 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F40() int { return 40 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F44() int { return 44 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F04() int { return 4 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F02() int { return 2 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F19() int { return 19 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F10() int { return 10 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F17() int { return 17 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F05() int { return 5 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F25() int { return 25 }\n\n│package golarge\n(Rank value: 0.4167)\n\n█\n│func F26() int { return 26 }"
+}

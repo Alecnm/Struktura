@@ -1,0 +1,37 @@
+task_id	target_file	expected_callers
+go_core_target	go/core/target.go	go/api/handlers.go,go/api/routes.go
+go_core_encode	go/core/encode.go	go/api/handlers.go,go/infra/client.go
+go_legacy_target	go/legacy/target.go	go/legacy/worker.go
+go_legacy_encode	go/legacy/encode.go	go/legacy/worker.go
+py_service_encode	python/service/encoder.py	python/api/attributes.py,python/api/handlers.py,python/api/routes.py,python/service/renderer.py
+py_legacy_encode	python/legacy/encoder.py	python/legacy/worker.py
+go_storage_iface	go/storage/iface.go	go/api/interface_use.go
+go_disk_store	go/disk/store.go	go/api/interface_use.go,go/disk/use.go
+go_memory_cache	go/memory/cache.go	go/memory/use.go
+go_disk_temp	go/disk/temp.go	go/disk/temp_use.go
+js_core_target	js/core/target.js	js/api/use-core.js,js/api/use-namespace.js
+js_legacy_target	js/legacy/target.js	js/api/use-legacy.js,js/legacy/use-alias.js
+ts_core_target	ts/core/target.ts	ts/api/use-core.ts
+ts_legacy_target	ts/legacy/target.ts	ts/api/use-legacy.ts
+php_core_target	php/core/Target.php	php/api/UseCore.php
+php_legacy_target	php/legacy/Target.php	php/api/UseLegacy.php,php/api/UseAlias.php
+java_core_target	java/core/Target.java	java/api/UseCore.java
+java_legacy_target	java/legacy/Target.java	java/api/UseLegacy.java
+csharp_core_target	csharp/core/Target.cs	csharp/api/UseCore.cs
+csharp_legacy_target	csharp/legacy/Target.cs	csharp/api/UseLegacy.cs
+kotlin_core_target	kotlin/core/Target.kt	kotlin/api/UseCore.kt
+kotlin_legacy_target	kotlin/legacy/Target.kt	kotlin/api/UseLegacy.kt
+rust_core_target	rust/core.rs	rust/api_core.rs
+rust_legacy_target	rust/legacy.rs	rust/api_legacy.rs
+java_iface_storer	java/iface/Storer.java	java/iface/Store.java,java/iface/Partial.java,java/iface/Use.java
+java_iface_store	java/iface/Store.java	java/iface/Use.java
+java_iface_partial	java/iface/Partial.java
+csharp_iface_storer	csharp/iface/Storer.cs	csharp/iface/Store.cs,csharp/iface/Partial.cs,csharp/iface/Use.cs
+csharp_iface_store	csharp/iface/Store.cs	csharp/iface/Use.cs
+csharp_iface_partial	csharp/iface/Partial.cs
+kotlin_iface_storer	kotlin/iface/Storer.kt	kotlin/iface/Store.kt,kotlin/iface/Partial.kt,kotlin/iface/Use.kt
+kotlin_iface_store	kotlin/iface/Store.kt	kotlin/iface/Use.kt
+kotlin_iface_partial	kotlin/iface/Partial.kt
+rust_iface_storer	rust/iface/storer.rs	rust/iface/store.rs,rust/iface/partial.rs,rust/iface/usage.rs
+rust_iface_store	rust/iface/store.rs	rust/iface/usage.rs
+rust_iface_partial	rust/iface/partial.rs

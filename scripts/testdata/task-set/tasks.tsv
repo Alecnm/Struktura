@@ -1,0 +1,4 @@
+task_id	symbol	file	expected_callers
+target_callers	Target	core/target.go	api/handlers.go,api/routes.go
+render_callers	Render	core/render.go	api/handlers.go,api/routes.go
+encode_callers	Encode	core/encode.go	api/handlers.go,infra/client.go

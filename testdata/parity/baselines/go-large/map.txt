@@ -1,0 +1,287 @@
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F28() int { return 28 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F42() int { return 42 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F48() int { return 48 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F32() int { return 32 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F21() int { return 21 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F43() int { return 43 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F20() int { return 20 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F23() int { return 23 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F01() int { return 1 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F09() int { return 9 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F07() int { return 7 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F38() int { return 38 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F27() int { return 27 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F37() int { return 37 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F13() int { return 13 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F14() int { return 14 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F47() int { return 47 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F24() int { return 24 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F35() int { return 35 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F15() int { return 15 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F22() int { return 22 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F12() int { return 12 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F31() int { return 31 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F36() int { return 36 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F03() int { return 3 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F39() int { return 39 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F41() int { return 41 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F18() int { return 18 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F34() int { return 34 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F30() int { return 30 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F46() int { return 46 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F08() int { return 8 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F29() int { return 29 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F11() int { return 11 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F06() int { return 6 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F16() int { return 16 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F33() int { return 33 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F45() int { return 45 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F40() int { return 40 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F44() int { return 44 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F04() int { return 4 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F02() int { return 2 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F19() int { return 19 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F10() int { return 10 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F17() int { return 17 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F05() int { return 5 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F25() int { return 25 }
+
+│package golarge
+(Rank value: 0.4167)
+
+█
+│func F26() int { return 26 }

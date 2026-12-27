@@ -1,0 +1,13 @@
+testdata/sample/alpha.go:
+│ package sample
+│ 
+⋮...
+│ 
+│ func BuildAlpha() Alpha {
+│ 	return Alpha{}
+
+testdata/sample/beta.go:
+│ package sample
+│ 
+│ func Beta() string {
+│ 	return "beta"

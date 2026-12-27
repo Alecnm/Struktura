@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "Path": "sample.py",
+      "Language": "python",
+      "Tags": [
+        {
+          "kind": "def",
+          "symbol": "greet",
+          "line": 1,
+          "column": 5,
+          "end_line": 2
+        },
+        {
+          "kind": "def",
+          "symbol": "main",
+          "line": 5,
+          "column": 5,
+          "end_line": 7
+        },
+        {
+          "kind": "ref",
+          "symbol": "greet",
+          "line": 6,
+          "column": 15,
+          "end_line": 6
+        }
+      ],
+      "Report": {
+        "path": "sample.py",
+        "def_count": 2,
+        "ref_count": 1
+      }
+    }
+  ],
+  "failures": []
+}

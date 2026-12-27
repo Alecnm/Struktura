@@ -1,0 +1,90 @@
+│package main
+(Rank value: 3.4101)
+
+█
+│func Greet(name string) string {
+█	if name == "" {
+│		return "hello"
+│	}
+│	return "hello, " + name
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│import "fmt"
+│
+│func main() {
+█	fmt.Println(Greet("world"))
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│type Config struct {
+█	Port int
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│type Store interface {
+█	Get(key string) (string, bool)
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│func Clamp(v, low, high int) int {
+█	if v < low {
+│		return low
+│	}
+│	if v > high {
+│		return high
+│	}
+│	return v
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│const Version = "0.1.0"
+
+│package main
+(Rank value: 1.8433)
+
+█
+│func Add(a, b int) int {
+█	return a + b
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│func HandlePing() string {
+█	return "pong"
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│func Routes() []string {
+█	return []string{"/ping", "/health"}
+│}
+
+│package main
+(Rank value: 1.8433)
+
+█
+│type Service struct{}
+█
+│func (s Service) Name() string {
+█	return "go-small"
+│}

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run tests with race detector
+        run: go test -race ./... -count=1
+
+      - name: Run parity suite
+        run: go test -tags parity ./pkg/repomap/ -count=1
+
+      - name: Run precision gate
+        run: ./scripts/precision_gate.sh
+
+      - name: Build all packages
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Check Go formatting
+        run: |
+          unformatted="$(gofmt -l ./cmd ./internal ./pkg ./scripts)"
+          if [ -n "${unformatted}" ]; then
+            printf 'Unformatted files:\n%s\n' "${unformatted}"
+            exit 1
+          fi
+
+      - name: Check whitespace
+        run: git diff --check

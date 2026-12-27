@@ -1,0 +1,299 @@
+│package main
+(Rank value: 1.5548)
+
+█
+│type Task struct {
+█	ID    string
+│	Title string
+│}
+
+│package main
+(Rank value: 1.1224)
+
+█
+│type MemoryStore struct {
+█	data map[string]string
+│}
+│
+│func NewMemoryStore() *MemoryStore {
+█	return &MemoryStore{data: make(map[string]string)}
+│}
+│
+│func (m *MemoryStore) Put(key, value string) {
+█	m.data[key] = value
+│}
+│
+│func (m *MemoryStore) Get(key string) (string, bool) {
+█	v, ok := m.data[key]
+│	return v, ok
+│}
+
+│package main
+(Rank value: 1.0653)
+
+█
+│type Config struct {
+█	Workers int
+│	Name    string
+│}
+
+│package main
+(Rank value: 0.9593)
+
+█
+│type Store interface {
+█	Put(key, value string)
+│	Get(key string) (string, bool)
+│}
+
+│package main
+(Rank value: 0.9022)
+
+█
+│type Runner struct {
+█	store Store
+│}
+│
+│func NewRunner(store Store) Runner {
+█	return Runner{store: store}
+│}
+│
+│func (r Runner) Run(id string) string {
+█	r.store.Put(id, "done")
+│	return id
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type Worker struct {
+█	ID int
+│}
+│
+│func (w Worker) String() string {
+█	return "worker"
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func ValidName(name string) bool {
+█	return len(name) >= 3
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│import "time"
+│
+│func DayStart(t time.Time) time.Time {
+█	y, m, d := t.Date()
+│	return time.Date(y, m, d, 0, 0, 0, 0, t.Location())
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type ServiceC struct{}
+█
+│func (ServiceC) Do() string { return "c" }
+
+│package main
+(Rank value: 0.5758)
+
+█
+│import "errors"
+│
+│var ErrNotFound = errors.New("not found")
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Decode(b []byte) string {
+█	return string(b)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│import "context"
+│
+│func WithValue(ctx context.Context, key, value string) context.Context {
+█	return context.WithValue(ctx, key, value)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Reverse(s string) string {
+█	r := []rune(s)
+│	for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {
+│		r[i], r[j] = r[j], r[i]
+│	}
+│	return string(r)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│import "fmt"
+│
+│func main() {
+█	r := NewRunner(NewMemoryStore())
+│	fmt.Println(r.Run("job-1"))
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type NoopLogger struct{}
+█
+│func (NoopLogger) Info(string) {}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Schedule(tasks []Task) int {
+█	return len(tasks)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Healthz() string {
+█	return "ok"
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type APIClient struct {
+█	BaseURL string
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type Queue struct {
+█	items []Task
+│}
+│
+│func (q *Queue) Push(t Task) {
+█	q.items = append(q.items, t)
+│}
+│
+│func (q *Queue) Len() int {
+█	return len(q.items)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type Option func(*Config)
+█
+│func WithWorkers(n int) Option {
+█	return func(c *Config) { c.Workers = n }
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Encode(s string) []byte {
+█	return []byte(s)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Parse(input string) []string {
+█	return []string{input}
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type ServiceA struct{}
+█
+│func (ServiceA) Do() string { return "a" }
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func RetryCount(max int) int {
+█	if max < 0 {
+│		return 0
+│	}
+│	return max
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│import "path/filepath"
+│
+│func Join(elem ...string) string {
+█	return filepath.Join(elem...)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func NextID(seed int) int {
+█	return seed + 1
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Routes() []string {
+█	return []string{"/healthz", "/tasks"}
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│func Sum(values ...int) int {
+█	total := 0
+│	for _, v := range values {
+│		total += v
+│	}
+│	return total
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type Logger interface {
+█	Info(msg string)
+│}
+
+│package main
+(Rank value: 0.5758)
+
+█
+│type ServiceB struct{}
+█
+│func (ServiceB) Do() string { return "b" }
