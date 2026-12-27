@@ -62,3 +62,13 @@ searchable while preventing them from displacing code symbols on ordinary
 workflow questions. The behavior is covered by
 `TestSearchDeprioritizesAuxiliaryFilesUnlessRequested` and measured in the
 real-corpus retrieval update in the MCP repository.
+
+## Follow-up report (`v0.8.1`): XML and CSS decision
+
+Re-running the same 6-repository unsupported-file report after
+`v0.8.1` shows 42 remaining skipped files: `.xml` 14, no-extension 13, `.css`
+3, `.svg` 3, `.jpg` 2, and 7 other/oversize files. None of the workflow tasks
+in the 9-task real corpus or the 7-task public corpus expects XML element or
+CSS selector symbols, and the counts are small compared with source files
+(thousands of PHP/Go/Python/JS/Vue symbols). XML/CSS coverage is therefore not
+added now; revisit only if a later corpus report shows material task impact.
