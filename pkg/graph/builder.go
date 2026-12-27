@@ -20,6 +20,12 @@ type WeightOptions struct {
 	// ChangedFiles are locally changed files whose outgoing references receive
 	// a mid-level boost.
 	ChangedFiles []string
+
+	// DampAmbiguity downweights references that resolved to multiple candidate
+	// definitions (for example untyped receiver calls with many same-name
+	// methods). It is opt-in so raw reference-count graphs keep their historical
+	// semantics.
+	DampAmbiguity bool
 }
 
 // Build constructs a Graph from normalized per-file parser results.
@@ -81,6 +87,13 @@ func BuildWithWeights(results []parser.FileResult, opts WeightOptions) Graph {
 				weight := 1.0
 				if applyHeuristics {
 					weight = SymbolWeight(tag.Symbol, src, len(defIndex[tag.Symbol]), totalFiles, opts)
+				}
+				if opts.DampAmbiguity && len(candidates) > 1 {
+					penalty := 1.0 / float64(len(candidates)*len(candidates))
+					if penalty < 0.01 {
+						penalty = 0.01
+					}
+					weight *= penalty
 				}
 				adj[src][dst][tag.Symbol] += weight
 				nodes[src] = struct{}{}

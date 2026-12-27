@@ -111,3 +111,90 @@ func TestPersistentSearchIndexSnapshotReusesIndex(t *testing.T) {
 		t.Fatal("expected vector cache to be built and retained")
 	}
 }
+
+func TestNaturalLanguageSearchFiltersMetaTermsAndBoostsIdentifiers(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "calc", "service.go"), `package calc
+
+type Service struct{}
+
+func (s *Service) CalculateTotal(items []int) int { return 0 }
+func getIsVoidable() bool { return true }
+`)
+	writeFile(t, filepath.Join(root, "unrelated", "name.go"), `package unrelated
+
+func name() string { return "" }
+func file() string { return "" }
+func symbol() string { return "" }
+`)
+
+	resp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root:        root,
+		Query:       "Explain how Service calculates total. Name the relevant files and key symbols with repository-relative paths.",
+		TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("natural language search error: %v", err)
+	}
+	if len(resp.Items) == 0 {
+		t.Fatal("natural language search returned no items")
+	}
+	if resp.Items[0].Symbol == "name" || resp.Items[0].Symbol == "file" || resp.Items[0].Symbol == "symbol" {
+		t.Fatalf("meta instruction word outranked code symbols: %#v", resp.Items[:min(5, len(resp.Items))])
+	}
+	foundTotal := false
+	for _, item := range resp.Items[:min(10, len(resp.Items))] {
+		if item.Symbol == "CalculateTotal" && item.File == "pkg/calc/service.go" {
+			foundTotal = true
+			break
+		}
+	}
+	if !foundTotal {
+		t.Fatalf("CalculateTotal missing from top results: %#v", resp.Items[:min(10, len(resp.Items))])
+	}
+
+	identifierResp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root:        root,
+		Query:       "Explain Ticket::getIsVoidable logic in the legacy Ticket model.",
+		TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("identifier search error: %v", err)
+	}
+	if len(identifierResp.Items) == 0 || identifierResp.Items[0].Symbol != "getIsVoidable" {
+		t.Fatalf("identifier in long query did not rank first: %#v", identifierResp.Items[:min(5, len(identifierResp.Items))])
+	}
+
+	nameResp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root: root, Query: "name", TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("single stopword query error: %v", err)
+	}
+	if len(nameResp.Items) == 0 || nameResp.Items[0].Symbol != "name" {
+		t.Fatalf("single-word query should fall back to its token: %#v", nameResp.Items[:min(5, len(nameResp.Items))])
+	}
+}
+
+func TestSearchPenalizesTestFilesAndRewardsCoLocatedSymbols(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "aaa_test.go"), "package fixture\n\nfunc CalcTotal() {}\n")
+	writeFile(t, filepath.Join(root, "src", "calc.go"), "package fixture\n\nfunc CalcTotal() {}\n\nfunc CalcTotalFast() {}\n\nfunc Helper() {}\n")
+
+	resp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root: root, Query: "CalcTotal", TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("search error: %v", err)
+	}
+	if len(resp.Items) == 0 {
+		t.Fatal("search returned no items")
+	}
+	if resp.Items[0].File != "src/calc.go" || resp.Items[0].Symbol != "CalcTotal" {
+		t.Fatalf("production definition did not outrank test duplicate: %#v", resp.Items[:min(5, len(resp.Items))])
+	}
+}

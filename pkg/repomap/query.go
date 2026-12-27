@@ -155,7 +155,7 @@ func newNeighborhoodSnapshot(results []parser.FileResult) *neighborhoodSnapshot 
 
 	return &neighborhoodSnapshot{
 		results:   results,
-		graph:     graph.Build(results),
+		graph:     graph.BuildWithWeights(results, graph.WeightOptions{DampAmbiguity: true}),
 		refLines:  refLines,
 		defRanges: defRanges,
 	}
@@ -252,6 +252,7 @@ func buildNeighborhoodResponseFromSnapshotWithHints(
 
 	g := snapshot.graph
 	if len(weightOpts.ChatFiles) > 0 || len(weightOpts.ChangedFiles) > 0 || len(weightOpts.MentionedIdents) > 0 {
+		weightOpts.DampAmbiguity = true
 		g = graph.BuildWithWeights(snapshot.results, weightOpts).WithPrecisionEdges(snapshot.precisionEdges)
 	}
 	itemsByKey := make(map[string]model.NeighborhoodItem)

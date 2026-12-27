@@ -41,3 +41,12 @@
 
 (member_call_expression
   name: (name) @name.reference.call) @reference.call
+
+(const_declaration
+  (const_element
+    (name) @name.definition.constant)) @definition.constant
+
+(property_declaration
+  (property_element
+    name: (variable_name
+      (name) @name.definition.property))) @definition.property

@@ -889,3 +889,44 @@ func TestIncomingEdges(t *testing.T) {
 		}
 	})
 }
+
+func TestBuildWithWeightsDampAmbiguity(t *testing.T) {
+	t.Parallel()
+
+	results := []parser.FileResult{
+		makeResult("src.go", nil, []string{"Handle", "Unique"}),
+		makeResult("a.go", []string{"Handle"}, nil),
+		makeResult("b.go", []string{"Handle", "Unique"}, nil),
+	}
+	raw := Build(results)
+	damped := BuildWithWeights(results, WeightOptions{DampAmbiguity: true})
+
+	rawEdges := raw.Edges("src.go")
+	dampedEdges := damped.Edges("src.go")
+	if len(rawEdges) != 2 || len(dampedEdges) != 2 {
+		t.Fatalf("edges raw=%d damped=%d, want 2", len(rawEdges), len(dampedEdges))
+	}
+	if got := rawEdges[0].Symbols["Handle"]; got != 1.0 {
+		t.Fatalf("raw ambiguous weight = %v, want 1.0", got)
+	}
+	if got := rawEdges[1].Symbols["Handle"]; got != 1.0 {
+		t.Fatalf("raw unique weight = %v, want 1.0", got)
+	}
+	// Handle resolves to two definitions, so each ambiguous edge is damped by
+	// 1/(2*2)=0.25; Unique resolves to one and stays 1.0.
+	for _, edge := range dampedEdges {
+		if edge.Dst == "a.go" {
+			if got := edge.Symbols["Handle"]; got != 0.25 {
+				t.Fatalf("damped ambiguous weight = %v, want 0.25", got)
+			}
+		}
+		if edge.Dst == "b.go" {
+			if got := edge.Symbols["Handle"]; got != 0.25 {
+				t.Fatalf("damped ambiguous weight = %v, want 0.25", got)
+			}
+			if got := edge.Symbols["Unique"]; got != 1.0 {
+				t.Fatalf("damped unique weight = %v, want 1.0", got)
+			}
+		}
+	}
+}

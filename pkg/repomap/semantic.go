@@ -32,9 +32,7 @@ func buildHybridSearchResponseFromIndex(
 	tok token.Tokenizer,
 ) (model.SearchSymbolsResponse, error) {
 	si.ensureVectors(includeReferences)
-	queryTokens := tokenizeSearchText(query)
-	qLower := strings.ToLower(strings.TrimSpace(query))
-	qCompact := compactSearchTokens(queryTokens)
+	q := newSearchQuery(query)
 	queryVec := vectorizeText(query)
 
 	merged := make(map[string]model.SearchItem)
@@ -68,7 +66,7 @@ func buildHybridSearchResponseFromIndex(
 		if entry.Item.TagKind == model.KindRef && !includeReferences {
 			continue
 		}
-		lexical := si.lexicalScore(entry, queryTokens, qLower, qCompact)
+		lexical := si.lexicalScore(entry, q)
 		vectorScore := cosineSimilarity(queryVec, si.vectors[i])
 		if vectorScore < 0 {
 			vectorScore = 0

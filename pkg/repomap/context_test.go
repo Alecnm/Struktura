@@ -201,3 +201,44 @@ func slicesContains(values []string, want string) bool {
 	}
 	return false
 }
+
+func TestBuildContextExpandsNeighborSymbolsAndDiverseAnchors(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "target.go"), `package main
+
+func Target() {
+	Helper()
+}
+`)
+	writeFile(t, filepath.Join(root, "helper.go"), `package main
+
+func Helper() {}
+`)
+	writeFile(t, filepath.Join(root, "duplicate_test.go"), `package main
+
+func TestTarget() { Target() }
+`)
+
+	idx, err := NewIndex(root, IndexOptions{})
+	if err != nil {
+		t.Fatalf("NewIndex: %v", err)
+	}
+	defer idx.Close()
+	resp, err := idx.BuildContext(context.Background(), model.BuildContextRequest{
+		Root: root, Query: "Explain Target and Helper", TokenBudget: 1200, DetailLevel: "outline",
+	})
+	if err != nil {
+		t.Fatalf("BuildContext: %v", err)
+	}
+	foundHelper := false
+	for _, item := range resp.Items {
+		if item.File == "helper.go" && item.Symbol == "Helper" {
+			foundHelper = true
+		}
+	}
+	if !foundHelper {
+		t.Fatalf("BuildContext missing neighbor symbol Helper: %+v", resp.Items)
+	}
+}

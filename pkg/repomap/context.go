@@ -148,20 +148,28 @@ func (idx *Index) BuildContext(ctx context.Context, req model.BuildContextReques
 		}
 		added := 0
 		anchorsPerFile := make(map[string]int)
+		addedSymbols := make(map[string]struct{})
 		for _, item := range searchResp.Items {
-			if added >= 8 {
+			if added >= 10 {
 				break
 			}
 			if anchorsPerFile[item.File] >= 2 {
 				continue
 			}
 			if item.Kind == model.SearchMatchSymbol && item.Symbol != "" && item.TagKind == model.KindDef {
+				if _, seen := addedSymbols[item.Symbol]; seen {
+					continue
+				}
 				addAnchor(item.File, item.Symbol, item.Score)
+				addedSymbols[item.Symbol] = struct{}{}
 				anchorsPerFile[item.File]++
 				added++
 				continue
 			}
 			if item.Kind == model.SearchMatchFile {
+				if anchorsPerFile[item.File] > 0 {
+					continue
+				}
 				addAnchor(item.File, "", item.Score)
 				anchorsPerFile[item.File]++
 				added++
@@ -192,8 +200,8 @@ func (idx *Index) BuildContext(ctx context.Context, req model.BuildContextReques
 		}
 		return strings.Compare(a.symbol, b.symbol)
 	})
-	if len(anchors) > 8 {
-		anchors = anchors[:8]
+	if len(anchors) > 10 {
+		anchors = anchors[:10]
 	}
 
 	lineCache := make(map[string][]string, 4)
@@ -336,6 +344,53 @@ func (idx *Index) BuildContext(ctx context.Context, req model.BuildContextReques
 					Detail: "neighborhood", Text: strings.Join(nbLines, "\n"), Score: roundScore(anchor.score),
 				},
 			})
+		}
+		addedNeighbors := 0
+		for _, nbItem := range neighborhood.Items {
+			if addedNeighbors >= 5 {
+				break
+			}
+			if nbItem.File == anchor.file || nbItem.Symbol == "" {
+				continue
+			}
+			nbResult, ok := resultByFile[filepath.ToSlash(nbItem.File)]
+			if !ok {
+				continue
+			}
+			var defTag model.Tag
+			foundDef := false
+			for _, tag := range nbResult.Tags {
+				if tag.Kind == model.KindDef && tag.Symbol == nbItem.Symbol {
+					defTag = tag
+					foundDef = true
+					break
+				}
+			}
+			if !foundDef {
+				continue
+			}
+			lines, readErr := readLines(filepath.ToSlash(nbItem.File))
+			if readErr != nil {
+				continue
+			}
+			start := clampLine(defTag.Line, len(lines))
+			end := clampLine(defTag.EndLine, len(lines))
+			if end < start {
+				end = start
+			}
+			bodyLines := lines[start-1 : end]
+			text := signatureFromLines(bodyLines)
+			if detail == "body" {
+				text = strings.Join(bodyLines, "\n")
+			}
+			addCandidate(contextCandidate{
+				priority: anchor.score + 60 - float64(addedNeighbors),
+				item: model.ContextItem{
+					Kind: "symbol", File: filepath.ToSlash(nbItem.File), Symbol: nbItem.Symbol,
+					Line: start, EndLine: end, Detail: "signature", Text: text, Score: roundScore(nbItem.Weight),
+				},
+			})
+			addedNeighbors++
 		}
 	}
 
@@ -761,6 +816,5 @@ func isTestFilePath(path string) bool {
 	return strings.Contains(normalized, "/tests/") ||
 		strings.HasPrefix(normalized, "tests/") ||
 		strings.Contains(normalized, "/__tests__/") ||
-		strings.HasPrefix(normalized, "__tests__/") ||
-		strings.Contains(normalized, "/test/")
+		strings.HasPrefix(normalized, "__tests__/")
 }

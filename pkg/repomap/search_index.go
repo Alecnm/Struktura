@@ -18,6 +18,78 @@ const (
 	bm25B  = 0.75
 )
 
+// searchStopwords removes English function words and prompt meta-instructions
+// from natural-language queries. Code-like nouns and verbs are kept; when a
+// query consists only of stopwords the original tokens are used as a fallback.
+var searchStopwords = map[string]struct{}{
+	"a": {}, "about": {}, "after": {}, "all": {}, "also": {}, "an": {}, "and": {},
+	"any": {}, "are": {}, "as": {}, "at": {}, "be": {}, "because": {}, "been": {},
+	"before": {}, "being": {}, "below": {}, "between": {}, "both": {}, "briefly": {},
+	"but": {}, "by": {}, "can": {}, "code": {}, "codebase": {}, "could": {},
+	"creates": {}, "describe": {}, "did": {}, "do": {}, "does": {}, "doing": {},
+	"done": {}, "during": {}, "each": {}, "either": {}, "explain": {}, "file": {},
+	"files": {}, "how": {}, "identify": {}, "in": {}, "include": {}, "includes": {},
+	"including": {}, "into": {}, "is": {}, "it": {}, "its": {}, "just": {}, "let": {},
+	"key": {}, "like": {}, "list": {}, "logic": {}, "me": {}, "more": {}, "most": {}, "much": {}, "must": {}, "name": {},
+	"need": {}, "of": {}, "on": {}, "only": {}, "or": {}, "other": {}, "our": {},
+	"out": {}, "over": {}, "path": {}, "paths": {}, "please": {}, "relative": {},
+	"relevant": {}, "repo": {}, "repository": {}, "same": {}, "should": {}, "show": {},
+	"so": {}, "some": {}, "such": {}, "symbol": {}, "symbols": {}, "tell": {},
+	"than": {}, "that": {}, "the": {}, "their": {}, "them": {}, "then": {},
+	"there": {}, "these": {}, "they": {}, "this": {}, "those": {}, "through": {},
+	"to": {}, "too": {}, "trace": {}, "under": {}, "until": {}, "up": {}, "use": {},
+	"used": {}, "using": {}, "very": {}, "was": {}, "we": {}, "were": {}, "what": {},
+	"when": {}, "where": {}, "which": {}, "who": {}, "why": {}, "will": {}, "with": {},
+	"within": {}, "without": {}, "would": {}, "you": {}, "your": {},
+}
+
+type searchQuery struct {
+	Tokens       []string // filtered query tokens (duplicates preserved for BM25)
+	Unique       []string // unique filtered tokens in query order
+	Lower        string   // lowercased raw query (kept for exact short-query boosts)
+	Compact      string   // concatenated filtered tokens
+	RawCompact   string   // concatenated unfiltered tokens for identifier-containing queries
+	MentionsTest bool     // query explicitly targets test/spec files
+}
+
+func newSearchQuery(query string) searchQuery {
+	rawTokens := tokenizeSearchText(query)
+	filtered := make([]string, 0, len(rawTokens))
+	for _, token := range rawTokens {
+		if _, stop := searchStopwords[token]; stop {
+			continue
+		}
+		filtered = append(filtered, token)
+	}
+	if len(filtered) == 0 {
+		filtered = rawTokens
+	}
+	unique := make([]string, 0, len(filtered))
+	seen := make(map[string]struct{}, len(filtered))
+	for _, token := range filtered {
+		if _, ok := seen[token]; ok {
+			continue
+		}
+		seen[token] = struct{}{}
+		unique = append(unique, token)
+	}
+	mentionsTest := false
+	for _, token := range rawTokens {
+		switch token {
+		case "test", "tests", "testing", "spec", "specs":
+			mentionsTest = true
+		}
+	}
+	return searchQuery{
+		Tokens:       filtered,
+		Unique:       unique,
+		Lower:        strings.ToLower(strings.TrimSpace(query)),
+		Compact:      compactSearchTokens(filtered),
+		RawCompact:   compactSearchTokens(rawTokens),
+		MentionsTest: mentionsTest,
+	}
+}
+
 type searchTermCount struct {
 	Term  string
 	Count int
@@ -188,9 +260,9 @@ func (si *searchIndex) ensureVectors(includeReferences bool) {
 	si.vectorsReady = true
 }
 
-func (si *searchIndex) lexicalScore(entry searchIndexEntry, queryTokens []string, qLower, qCompact string) float64 {
-	score := si.bm25(entry, queryTokens)
-	score += searchEntryBoost(entry, qLower, qCompact)
+func (si *searchIndex) lexicalScore(entry searchIndexEntry, q searchQuery) float64 {
+	score := si.bm25(entry, q.Tokens)
+	score += searchEntryBoost(entry, q)
 	return score
 }
 
@@ -222,29 +294,78 @@ func (si *searchIndex) bm25(entry searchIndexEntry, queryTokens []string) float6
 	return score
 }
 
-func searchEntryBoost(entry searchIndexEntry, qLower, qCompact string) float64 {
-	if qLower == "" {
-		return 0
+func entryAllStopwords(entry searchIndexEntry) bool {
+	if len(entry.TermCounts) == 0 {
+		return false
 	}
+	for _, tc := range entry.TermCounts {
+		if _, stop := searchStopwords[tc.Term]; !stop {
+			return false
+		}
+	}
+	return true
+}
+
+func searchEntryBoost(entry searchIndexEntry, q searchQuery) float64 {
 	boost := 0.0
 	if entry.Item.Kind == model.SearchMatchSymbol {
-		switch {
-		case entry.LowerSymbol == qLower || (qCompact != "" && entry.CompactSymbol == qCompact):
+		if q.Lower != "" && entry.LowerSymbol == q.Lower {
 			boost += 100
-		case strings.HasPrefix(entry.LowerSymbol, qLower) || (qCompact != "" && strings.HasPrefix(entry.CompactSymbol, qCompact)):
-			boost += 25
-		case strings.Contains(entry.LowerSymbol, qLower) || (qCompact != "" && strings.Contains(entry.CompactSymbol, qCompact)):
-			boost += 8
+		}
+		if (q.Compact != "" || q.RawCompact != "") && len(entry.CompactSymbol) >= 4 && !entryAllStopwords(entry) {
+			haystack := q.RawCompact
+			if haystack == "" {
+				haystack = q.Compact
+			}
+			switch {
+			case entry.CompactSymbol == q.Compact:
+				boost += 100
+			case strings.Contains(haystack, entry.CompactSymbol):
+				boost += 40
+			}
+		}
+		for i, term := range q.Unique {
+			weight := 1.0 + 0.5/float64(i+1)
+			inner := 0.0
+			for _, tc := range entry.TermCounts {
+				switch {
+				case tc.Term == term:
+					inner = math.Max(inner, 20)
+				case len(term) >= 4 && strings.HasPrefix(tc.Term, term):
+					inner = math.Max(inner, 8)
+				case len(tc.Term) >= 4 && strings.HasPrefix(term, tc.Term):
+					inner = math.Max(inner, 8)
+				case len(term) >= 4 && strings.Contains(tc.Term, term):
+					inner = math.Max(inner, 2)
+				}
+			}
+			boost += inner * weight
 		}
 		return boost
 	}
-	switch {
-	case entry.LowerFile == qLower || (qCompact != "" && entry.CompactFile == qCompact):
+
+	if q.Lower != "" && entry.LowerFile == q.Lower {
 		boost += 60
-	case strings.HasPrefix(entry.LowerFile, qLower) || (qCompact != "" && strings.HasPrefix(entry.CompactFile, qCompact)):
-		boost += 12
-	case strings.Contains(entry.LowerFile, qLower) || (qCompact != "" && strings.Contains(entry.CompactFile, qCompact)):
-		boost += 4
+	}
+	if q.Compact != "" && len(entry.CompactFile) >= 4 && entry.CompactFile == q.Compact {
+		boost += 60
+	}
+	for i, term := range q.Unique {
+		weight := 1.0 + 0.5/float64(i+1)
+		inner := 0.0
+		for _, tc := range entry.TermCounts {
+			switch {
+			case tc.Term == term:
+				inner = math.Max(inner, 12)
+			case len(term) >= 4 && strings.HasPrefix(tc.Term, term):
+				inner = math.Max(inner, 5)
+			case len(tc.Term) >= 4 && strings.HasPrefix(term, tc.Term):
+				inner = math.Max(inner, 5)
+			case len(term) >= 4 && strings.Contains(tc.Term, term):
+				inner = math.Max(inner, 2)
+			}
+		}
+		boost += inner * weight
 	}
 	return boost
 }
@@ -257,26 +378,36 @@ func buildSearchResponseFromIndex(
 	includeReferences bool,
 	tok token.Tokenizer,
 ) (model.SearchSymbolsResponse, error) {
-	queryTokens := tokenizeSearchText(query)
-	qLower := strings.ToLower(strings.TrimSpace(query))
-	qCompact := compactSearchTokens(queryTokens)
+	q := newSearchQuery(query)
 
 	type scoredItem struct {
 		item  model.SearchItem
 		score float64
 	}
 	ranked := make([]scoredItem, 0)
+	fileTop := make(map[string]float64)
 	for _, entry := range si.Entries {
 		if entry.Item.TagKind == model.KindRef && !includeReferences {
 			continue
 		}
-		score := si.lexicalScore(entry, queryTokens, qLower, qCompact)
+		score := si.lexicalScore(entry, q)
 		if score <= 0 {
 			continue
 		}
+		if !q.MentionsTest && isTestFilePath(entry.Item.File) {
+			score *= 0.55
+		}
+		if score > fileTop[entry.Item.File] {
+			fileTop[entry.Item.File] = score
+		}
 		item := entry.Item
-		item.Score = roundScore(score)
 		ranked = append(ranked, scoredItem{item: item, score: score})
+	}
+	for i := range ranked {
+		if top := fileTop[ranked[i].item.File]; top > 0 {
+			ranked[i].score += 0.1 * top
+		}
+		ranked[i].item.Score = roundScore(ranked[i].score)
 	}
 
 	slices.SortStableFunc(ranked, func(a, b scoredItem) int {

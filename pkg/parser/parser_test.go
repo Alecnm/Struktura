@@ -792,6 +792,39 @@ class UseAlias { public function handle(): void { LegacyTarget::Run(); } }
 	}
 }
 
+func TestParseFileExtractsPHPConstantsAndProperties(t *testing.T) {
+	t.Parallel()
+
+	engine := NewEngine(languages.NewResolver(languages.Options{}))
+	defer engine.Close()
+	result, err := engine.ParseFile(context.Background(), "models/Ticket.php", []byte(`<?php
+class Ticket {
+    const TYPE_REFURBISH = "refurbish";
+    protected $returnItems = [];
+    protected function getIsVoidable() {
+        return count($this->returnItems) == 0;
+    }
+}
+`))
+	if err != nil {
+		t.Fatalf("ParseFile returned error: %v", err)
+	}
+	want := map[string]bool{"TYPE_REFURBISH": false, "returnItems": false, "getIsVoidable": false}
+	for _, tag := range result.Tags {
+		if tag.Kind != model.KindDef {
+			continue
+		}
+		if _, ok := want[tag.Symbol]; ok {
+			want[tag.Symbol] = true
+		}
+	}
+	for symbol, found := range want {
+		if !found {
+			t.Fatalf("missing PHP definition %q in tags: %#v", symbol, result.Tags)
+		}
+	}
+}
+
 func TestParseFileExtractsJVMAndRustImportsAndQualifiers(t *testing.T) {
 	t.Parallel()
 
