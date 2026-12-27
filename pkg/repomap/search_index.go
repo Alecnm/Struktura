@@ -44,12 +44,13 @@ var searchStopwords = map[string]struct{}{
 }
 
 type searchQuery struct {
-	Tokens       []string // filtered query tokens (duplicates preserved for BM25)
-	Unique       []string // unique filtered tokens in query order
-	Lower        string   // lowercased raw query (kept for exact short-query boosts)
-	Compact      string   // concatenated filtered tokens
-	RawCompact   string   // concatenated unfiltered tokens for identifier-containing queries
-	MentionsTest bool     // query explicitly targets test/spec files
+	Tokens            []string // filtered query tokens (duplicates preserved for BM25)
+	Unique            []string // unique filtered tokens in query order
+	Lower             string   // lowercased raw query (kept for exact short-query boosts)
+	Compact           string   // concatenated filtered tokens
+	RawCompact        string   // concatenated unfiltered tokens for identifier-containing queries
+	MentionsTest      bool     // query explicitly targets test/spec files
+	MentionsAuxiliary bool     // query explicitly targets docs/config files
 }
 
 func newSearchQuery(query string) searchQuery {
@@ -74,19 +75,24 @@ func newSearchQuery(query string) searchQuery {
 		unique = append(unique, token)
 	}
 	mentionsTest := false
+	mentionsAuxiliary := false
 	for _, token := range rawTokens {
 		switch token {
 		case "test", "tests", "testing", "spec", "specs":
 			mentionsTest = true
+		case "doc", "docs", "documentation", "readme", "markdown", "config", "configuration",
+			"yaml", "yml", "json", "toml", "runbook", "manifest":
+			mentionsAuxiliary = true
 		}
 	}
 	return searchQuery{
-		Tokens:       filtered,
-		Unique:       unique,
-		Lower:        strings.ToLower(strings.TrimSpace(query)),
-		Compact:      compactSearchTokens(filtered),
-		RawCompact:   compactSearchTokens(rawTokens),
-		MentionsTest: mentionsTest,
+		Tokens:            filtered,
+		Unique:            unique,
+		Lower:             strings.ToLower(strings.TrimSpace(query)),
+		Compact:           compactSearchTokens(filtered),
+		RawCompact:        compactSearchTokens(rawTokens),
+		MentionsTest:      mentionsTest,
+		MentionsAuxiliary: mentionsAuxiliary,
 	}
 }
 
@@ -370,6 +376,15 @@ func searchEntryBoost(entry searchIndexEntry, q searchQuery) float64 {
 	return boost
 }
 
+func isAuxiliarySearchPath(path string) bool {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".md", ".markdown", ".json", ".yaml", ".yml", ".toml":
+		return true
+	default:
+		return false
+	}
+}
+
 func buildSearchResponseFromIndex(
 	si *searchIndex,
 	warnings []string,
@@ -395,7 +410,10 @@ func buildSearchResponseFromIndex(
 			continue
 		}
 		if !q.MentionsTest && isTestFilePath(entry.Item.File) {
-			score *= 0.55
+			score *= 0.35
+		}
+		if !q.MentionsAuxiliary && isAuxiliarySearchPath(entry.Item.File) {
+			score *= 0.3
 		}
 		if score > fileTop[entry.Item.File] {
 			fileTop[entry.Item.File] = score

@@ -198,3 +198,39 @@ func TestSearchPenalizesTestFilesAndRewardsCoLocatedSymbols(t *testing.T) {
 		t.Fatalf("production definition did not outrank test duplicate: %#v", resp.Items[:min(5, len(resp.Items))])
 	}
 }
+
+func TestSearchDeprioritizesAuxiliaryFilesUnlessRequested(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "src", "release.go"), "package release\n\nfunc ReleaseWindow() {}\n")
+	writeFile(t, filepath.Join(root, "docs", "README.md"), "# Release Window\n\nDeployment notes.\n")
+	writeFile(t, filepath.Join(root, "config", "app.json"), "{\n  \"release_window\": \"02:00\"\n}\n")
+
+	codeResp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root: root, Query: "release window", TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("code search error: %v", err)
+	}
+	if len(codeResp.Items) == 0 || codeResp.Items[0].File != "src/release.go" {
+		t.Fatalf("code result did not outrank auxiliary files: %#v", codeResp.Items[:min(6, len(codeResp.Items))])
+	}
+
+	docResp, err := SearchSymbolsWithRequest(context.Background(), model.SearchSymbolsRequest{
+		Root: root, Query: "release window docs json config", TokenBudget: 10000,
+	})
+	if err != nil {
+		t.Fatalf("doc search error: %v", err)
+	}
+	foundAuxiliary := false
+	for _, item := range docResp.Items[:min(10, len(docResp.Items))] {
+		if item.File == "docs/README.md" || item.File == "config/app.json" {
+			foundAuxiliary = true
+			break
+		}
+	}
+	if !foundAuxiliary {
+		t.Fatalf("explicit docs/config query did not include auxiliary files: %#v", docResp.Items[:min(10, len(docResp.Items))])
+	}
+}

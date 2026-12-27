@@ -50,3 +50,15 @@ repositories with `-token-budget 100` and standard ignore directories, then
 summing `map.skipped_files`. Re-run it before selecting the next language so
 coverage work stays driven by actual corpus gaps rather than speculative
 grammar imports.
+
+## Search ranking behavior
+
+Because documentation and config files can share words with code workflows,
+`search_symbols` applies a modest score penalty to auxiliary file types
+(`.md`, `.markdown`, `.json`, `.yaml`, `.yml`, `.toml`) unless the query
+explicitly mentions documentation/config terms (for example `docs`, `readme`,
+`config`, `yaml`, `json`, `toml`, or `runbook`). This keeps config/doc symbols
+searchable while preventing them from displacing code symbols on ordinary
+workflow questions. The behavior is covered by
+`TestSearchDeprioritizesAuxiliaryFilesUnlessRequested` and measured in the
+real-corpus retrieval update in the MCP repository.

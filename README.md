@@ -250,6 +250,9 @@ component definitions/references, `@include`/`@extends`/`@component`/
 the same Vue extraction path. Config/document languages extract definition keys
 and document sections: JSON object keys, YAML mapping keys (for example
 `package.yaml`/CI configs), TOML table/key definitions, and Markdown headings.
+Lexical search deprioritizes auxiliary docs/config files unless the query
+explicitly mentions docs/config terms, so they do not displace code symbols on
+ordinary workflow questions.
 Language coverage was expanded from real-corpus unsupported-file reports; see
 [`docs/language-coverage.md`](docs/language-coverage.md).
 
