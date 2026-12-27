@@ -54,7 +54,7 @@ available. Release builds are produced by `.github/workflows/release.yml` with
 
 - Tree-sitter parsing for Arduino, C, C++, C#, D, Dart, Elisp, Elixir, Elm, Go,
   HCL, Java, JavaScript, Kotlin, Lua, OCaml, PHP, Python, QL, Ruby, Rust, Scala,
-  Solidity, Swift, TypeScript, and Vue single-file components.
+  Solidity, Swift, TypeScript, Vue single-file components, and Blade templates.
 - Deterministic token-bounded repository maps with chat/mentioned/changed/git
   ranking boosts.
 - Reusable `repomap.Index` with parse caches, atomic persistent snapshots,
@@ -235,9 +235,17 @@ Grammar-backed languages supported by the parser:
 
 Arduino, C, C++, C#, D, Dart, Elisp, Elixir, Elm, Go, HCL, Java, JavaScript,
 Kotlin, Lua, OCaml, PHP, Python, QL, Ruby, Rust, Scala, Solidity, Swift,
-TypeScript, and Vue single-file components (template component references and
-`<script>`/`<script setup>` symbols; template expressions are not parsed into
-symbols yet).
+TypeScript, Vue single-file components, and Blade templates (`.blade.php`).
+
+Vue extraction includes component/template references, `<script>`/
+`<script setup>` symbols, `defineProps`/`defineEmits` definitions (typed
+literals, interfaces/type aliases, and runtime object/array forms), and
+template expression references (`{{ }}`, `:prop`, `@event`, `v-if`, `v-for`,
+`v-model`, and related directive expressions). Blade extraction includes
+component definitions/references, `@include`/`@extends`/`@component`/
+`@livewire` dependencies, echo expressions, inline `@php(...)`, and
+`@php...@endphp` blocks; `@verbatim` regions are ignored. Inertia Vue pages use
+the same Vue extraction path.
 
 The resolver recognizes only grammar-backed languages. Parsing uses the
 maintained `github.com/alexaandru/go-tree-sitter-bare` binding with pinned

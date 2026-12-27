@@ -110,3 +110,119 @@ func TestVueComponentNameFallback(t *testing.T) {
 		t.Fatalf("vueComponentName(Ticket/index.vue) = %q", got)
 	}
 }
+
+func TestVueScriptSetupMacrosAndTemplateExpressions(t *testing.T) {
+	engine := NewEngine(languages.NewResolver(languages.Options{}))
+	source := []byte(`<template>
+  <!-- <HiddenWidget :title="ignoredFromComment" /> -->
+  <Card
+    :title="pageTitle"
+    :subtitle="user.profile.name"
+    v-if="isReady"
+    v-for="(item, index) in visibleItems"
+    :key="item.id"
+    class="static-class"
+    @click="selectItem(item)"
+  >
+    {{ formatLabel(item) }} {{ staticText }}
+  </Card>
+  <template #footer="{ summary }">
+    <span>{{ summary.total }}</span>
+  </template>
+</template>
+
+<script setup lang="ts">
+interface Props {
+  title: string
+  count?: number
+  nested: {
+    label: string
+  }
+}
+
+type Status = 'idle' | 'ready'
+
+const emitEvents = defineEmits<{
+  (event: 'change', value: string): void
+  (event: 'update:open', open: boolean): void
+}>()
+
+const props = defineProps<Props>()
+const runtimeProps = defineProps({
+  compact: Boolean,
+  spacing: { type: Number, default: 8 },
+})
+const emitted = defineEmits(['save', 'cancel'])
+const statusProps = defineProps<{ status: Status }>()
+</script>
+`)
+
+	result, err := engine.ParseFile(context.Background(), "resources/js/components/IssueCard.vue", source)
+	if err != nil {
+		t.Fatalf("ParseFile returned error: %v", err)
+	}
+
+	has := func(kind model.TagKind, symbol string) bool {
+		for _, tag := range result.Tags {
+			if tag.Kind == kind && tag.Symbol == symbol {
+				return true
+			}
+		}
+		return false
+	}
+	for _, def := range []string{"title", "count", "nested", "compact", "spacing", "status"} {
+		if !has(model.KindDef, def) {
+			t.Errorf("missing prop definition %q; tags=%+v", def, result.Tags)
+		}
+	}
+	for _, def := range []string{"change", "update:open", "save", "cancel"} {
+		if !has(model.KindDef, def) {
+			t.Errorf("missing emit definition %q; tags=%+v", def, result.Tags)
+		}
+	}
+	for _, ref := range []string{"pageTitle", "user", "isReady", "visibleItems", "item", "selectItem", "formatLabel", "staticText", "summary"} {
+		if !has(model.KindRef, ref) {
+			t.Errorf("missing template reference %q; tags=%+v", ref, result.Tags)
+		}
+	}
+	for _, unwanted := range []string{"label", "HiddenWidget", "ignoredFromComment", "static-class"} {
+		for _, tag := range result.Tags {
+			if tag.Kind == model.KindRef && tag.Symbol == unwanted {
+				t.Errorf("unexpected reference %q; tags=%+v", unwanted, result.Tags)
+			}
+		}
+	}
+	if has(model.KindDef, "nested") == false {
+		t.Fatal("nested prop missing")
+	}
+	// Ensure the nested type's inner `label` is not a prop or reference.
+	for _, tag := range result.Tags {
+		if tag.Symbol == "label" {
+			t.Errorf("unexpected nested type member tag: %+v", tag)
+		}
+	}
+}
+
+func TestVueMemberNamesMultilineLiterals(t *testing.T) {
+	t.Parallel()
+	content := []byte(`{
+  title: string
+  count?:
+    number
+  readonly id: string
+  ...rest
+  [key: string]: unknown
+  handler: (value: string) => void
+  'quoted-key': boolean
+}`)
+	props := vueMemberNames(content, 1, len(content)-1)
+	want := map[string]bool{"title": true, "count": true, "id": true, "handler": true, "quoted-key": true}
+	if len(props) != len(want) {
+		t.Fatalf("props = %+v, want keys %v", props, want)
+	}
+	for _, prop := range props {
+		if !want[prop.name] {
+			t.Fatalf("unexpected prop %q in %+v", prop.name, props)
+		}
+	}
+}

@@ -216,8 +216,11 @@ func (e Engine) parseFile(ctx context.Context, path string, content []byte, want
 
 	parseContent := content
 	var vueTags []model.Tag
+	var bladeTags []model.Tag
 	if lang == languages.LanguageVue {
 		parseContent, vueTags = prepareVue(path, content)
+	} else if lang == languages.LanguagePHP && isBladePath(path) {
+		parseContent, bladeTags = prepareBlade(path, content)
 	}
 
 	grammar := LanguageGrammar(lang)
@@ -353,6 +356,10 @@ func (e Engine) parseFile(ctx context.Context, path string, content []byte, want
 			}
 			tags = append(tags, tag)
 		}
+	}
+
+	if len(bladeTags) > 0 {
+		tags = append(tags, bladeTags...)
 	}
 
 	if lang == languages.LanguageVue && len(vueTags) > 0 {
