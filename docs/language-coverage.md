@@ -72,3 +72,8 @@ in the 9-task real corpus or the 7-task public corpus expects XML element or
 CSS selector symbols, and the counts are small compared with source files
 (thousands of PHP/Go/Python/JS/Vue symbols). XML/CSS coverage is therefore not
 added now; revisit only if a later corpus report shows material task impact.
+
+The MCP repository's `go run ./scripts/langreport -corpus <external-corpus>`
+command reproduces this extension report from a `tasks.json` manifest, and its
+`docs/real-corpus-evaluation.md` records the decision policy: add a language
+only when corpus evidence is material (count and/or workflow task impact).
