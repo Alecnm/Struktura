@@ -42,7 +42,7 @@ jobs:
             cc: aarch64-linux-gnu-gcc
           - goos: darwin
             goarch: amd64
-            runner: macos-latest
+            runner: macos-15-intel
             cc: clang -arch x86_64
           - goos: darwin
             goarch: arm64
