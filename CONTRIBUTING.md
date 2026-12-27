@@ -4,7 +4,7 @@ Thanks for helping improve Struktura.
 
 ## Development setup
 
-- Go 1.24.3 or newer.
+- Go 1.25 or newer.
 - A C compiler is required for the tree-sitter bindings during tests and
   builds.
 
@@ -24,6 +24,15 @@ git diff --check
 
 `gofmt -l` should print nothing. `scripts/precision_gate.sh` writes a
 timestamped report under `bench-out/` (ignored by Git).
+
+## Language coverage and evaluation
+
+- Language additions are gated on real-corpus unsupported-file reports. Use
+  the MCP repository's `go run ./scripts/langreport -corpus <external-corpus>`
+  report and record the decision in `docs/language-coverage.md`; add coverage
+  only when corpus evidence is material by count and workflow task relevance.
+- Keep advertised language fixtures and resolver tests updated when adding a
+  grammar or query.
 
 ## Code style
 
